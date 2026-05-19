@@ -68,7 +68,7 @@ export default function HomeScreen({ navigation }) {
       ]}>
         <View style={styles.heroCard}>
           <Image 
-            source={{ uri: 'https://d3e1m60ptf1oym.cloudfront.net/b43c7866-19df-11e0-bb46-2b8954b0690c/ET-HA-house-001_uxga.jpg' }} 
+            source={{ uri: 'https://cloudfront-eu-central-1.images.arcpublishing.com/thenational/AWKLZFXLBGFWO3DGPHGPJQ544U.jpg' }} 
           style={styles.heroImage}
          resizeMode="cover"
           />

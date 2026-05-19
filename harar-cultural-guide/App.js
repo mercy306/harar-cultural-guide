@@ -1,4 +1,5 @@
 import React from 'react';
+import { View, Platform, StyleSheet } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
@@ -15,8 +16,10 @@ const Tab = createBottomTabNavigator();
 
 export default function App() {
   return (
-    <NavigationContainer>
-      <Tab.Navigator
+    <View style={styles.container}>
+      <View style={styles.appWrapper}>
+        <NavigationContainer>
+          <Tab.Navigator
         screenOptions={({ route }) => ({
           tabBarIcon: ({ focused, color, size }) => {
             let iconName;
@@ -92,12 +95,32 @@ export default function App() {
           component={LanguageScreen}
           options={{ title: 'Harari Phrases' }}
         />
-        <Tab.Screen 
-        name="Stories" 
-        component={StoriesScreen}
-         options={{ title: 'Local Stories' }}
-        />
-      </Tab.Navigator>
-    </NavigationContainer>
+          <Tab.Screen 
+          name="Stories" 
+          component={StoriesScreen}
+           options={{ title: 'Local Stories' }}
+          />
+        </Tab.Navigator>
+      </NavigationContainer>
+      </View>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: Platform.OS === 'web' ? '#111' : '#000',
+    alignItems: 'center',
+  },
+  appWrapper: {
+    flex: 1,
+    width: '100%',
+    maxWidth: Platform.OS === 'web' ? 480 : '100%',
+    backgroundColor: '#000',
+    overflow: 'hidden',
+    ...(Platform.OS === 'web' ? {
+      boxShadow: '0 0 20px rgba(0,0,0,0.8)',
+    } : {})
+  }
+});
