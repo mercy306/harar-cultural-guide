@@ -1,6 +1,6 @@
-import React from 'react';
-import { View, StyleSheet } from 'react-native';
-import { NavigationContainer } from '@react-navigation/native';
+import React, { useState } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet, useWindowDimensions } from 'react-native';
+import { NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -14,94 +14,134 @@ import StoriesScreen from './screens/StoriesScreen';
 
 const Tab = createBottomTabNavigator();
 
+const NAV_ITEMS = [
+  { name: 'Home', title: 'Harar Guide', icon: 'home', iconOutline: 'home-outline', component: HomeScreen },
+  { name: 'Map', title: 'Historic Sites Map', icon: 'map', iconOutline: 'map-outline', component: MapScreen },
+  { name: 'Culture', title: 'Cultural Practices', icon: 'people', iconOutline: 'people-outline', component: CulturalPracticesScreen },
+  { name: 'Foods', title: 'Traditional Foods', icon: 'restaurant', iconOutline: 'restaurant-outline', component: TraditionalFoodsScreen },
+  { name: 'Language', title: 'Harari Phrases', icon: 'chatbubbles', iconOutline: 'chatbubbles-outline', component: LanguageScreen },
+  { name: 'Stories', title: 'Local Stories', icon: 'book', iconOutline: 'book-outline', component: StoriesScreen },
+];
+
+const NAV_BY_NAME = Object.fromEntries(NAV_ITEMS.map((item) => [item.name, item]));
+
 export default function App() {
+  const { width } = useWindowDimensions();
+  const isDesktop = width >= 768;
+  const navigationRef = useNavigationContainerRef();
+  const [activeRoute, setActiveRoute] = useState('Home');
+
+  const activeTitle = NAV_BY_NAME[activeRoute]?.title ?? 'Harar Guide';
+
   return (
     <View style={styles.container}>
-      <View style={styles.appWrapper}>
-        <NavigationContainer>
-          <Tab.Navigator
-        screenOptions={({ route }) => ({
-          tabBarIcon: ({ focused, color, size }) => {
-            let iconName;
+      <View style={[styles.appWrapper, isDesktop && styles.appWrapperDesktop]}>
+        {isDesktop && (
+          <View style={styles.sidebar}>
+            <View style={styles.sidebarBrand}>
+              <Text style={styles.sidebarBrandTitle}>Harar Guide</Text>
+              <Text style={styles.sidebarBrandSubtitle}>Cultural Heritage</Text>
+            </View>
+            <View style={styles.sidebarNav}>
+              {NAV_ITEMS.map((item) => {
+                const isActive = activeRoute === item.name;
+                return (
+                  <TouchableOpacity
+                    key={item.name}
+                    style={[styles.sidebarItem, isActive && styles.sidebarItemActive]}
+                    onPress={() => {
+                      if (navigationRef.isReady()) {
+                        navigationRef.navigate(item.name);
+                      }
+                    }}
+                  >
+                    <Ionicons
+                      name={isActive ? item.icon : item.iconOutline}
+                      size={20}
+                      color={isActive ? '#D2B48C' : '#888888'}
+                      style={styles.sidebarIcon}
+                    />
+                    <Text style={[styles.sidebarLabel, isActive && styles.sidebarLabelActive]}>
+                      {item.title}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+            <View style={styles.sidebarFooter}>
+              <Text style={styles.sidebarFooterText}>UNESCO World Heritage</Text>
+            </View>
+          </View>
+        )}
 
-            if (route.name === 'Home') {
-             iconName = focused ? 'home' : 'home-outline';
-            } else if (route.name === 'Map') {
-             iconName = focused ? 'map' : 'map-outline';
-            } else if (route.name === 'Culture') {
-             iconName = focused ? 'people' : 'people-outline';
-            } else if (route.name === 'Foods') {
-             iconName = focused ? 'restaurant' : 'restaurant-outline';
-            } else if (route.name === 'Language') {
-             iconName = focused ? 'chatbubbles' : 'chatbubbles-outline';
-            } else if (route.name === 'Stories') {
-             iconName = focused ? 'book' : 'book-outline';
-            }
-
-           return <Ionicons name={iconName} size={size} color={color} />;
-          },
-          tabBarActiveTintColor: '#8B4513',
-          tabBarInactiveTintColor: '#4A4A4A',
-          tabBarStyle: {
-            backgroundColor: '#1A1A1A',
-            borderTopColor: '#333333',
-            borderTopWidth: 1,
-            paddingBottom: 8,
-            paddingTop: 8,
-            height: 65,
-            shadowColor: '#000',
-            shadowOffset: { width: 0, height: -2 },
-            shadowOpacity: 0.1,
-            shadowRadius: 4,
-            elevation: 8,
-          },
-          headerStyle: {
-            backgroundColor: '#2C1810',
-            shadowColor: '#000',
-            shadowOffset: { width: 0, height: 2 },
-            shadowOpacity: 0.2,
-            shadowRadius: 4,
-            elevation: 4,
-          },
-          headerTintColor: '#FFF',
-          headerTitleStyle: {
-            fontWeight: '700',
-            fontSize: 18,
-          },
-        })}
-      >
-        <Tab.Screen 
-          name="Home" 
-          component={HomeScreen}
-          options={{ title: 'Harar Guide' }}
-        />
-        <Tab.Screen 
-          name="Map" 
-          component={MapScreen}
-          options={{ title: 'Historic Sites Map' }}
-        />
-        <Tab.Screen 
-          name="Culture" 
-          component={CulturalPracticesScreen}
-          options={{ title: 'Cultural Practices' }}
-        />
-        <Tab.Screen 
-          name="Foods" 
-          component={TraditionalFoodsScreen}
-          options={{ title: 'Traditional Foods' }}
-        />
-        <Tab.Screen 
-          name="Language" 
-          component={LanguageScreen}
-          options={{ title: 'Harari Phrases' }}
-        />
-          <Tab.Screen 
-          name="Stories" 
-          component={StoriesScreen}
-           options={{ title: 'Local Stories' }}
-          />
-        </Tab.Navigator>
-      </NavigationContainer>
+        <View style={styles.mainContent}>
+          {isDesktop && (
+            <View style={styles.desktopHeader}>
+              <Text style={styles.desktopHeaderTitle}>{activeTitle}</Text>
+            </View>
+          )}
+          <View style={[styles.navigatorContainer, isDesktop && styles.navigatorContainerDesktop]}>
+            <NavigationContainer
+              ref={navigationRef}
+              onStateChange={() => {
+                const currentRoute = navigationRef.getCurrentRoute();
+                if (currentRoute?.name) {
+                  setActiveRoute(currentRoute.name);
+                }
+              }}
+            >
+              <Tab.Navigator
+                screenOptions={({ route }) => ({
+                  tabBarIcon: ({ focused, color, size }) => {
+                    const navItem = NAV_BY_NAME[route.name];
+                    const iconName = navItem ? (focused ? navItem.icon : navItem.iconOutline) : 'ellipse';
+                    return <Ionicons name={iconName} size={size} color={color} />;
+                  },
+                  tabBarActiveTintColor: '#8B4513',
+                  tabBarInactiveTintColor: '#4A4A4A',
+                  tabBarStyle: isDesktop
+                    ? { display: 'none' }
+                    : {
+                        backgroundColor: '#1A1A1A',
+                        borderTopColor: '#333333',
+                        borderTopWidth: 1,
+                        paddingBottom: 8,
+                        paddingTop: 8,
+                        height: 65,
+                        shadowColor: '#000',
+                        shadowOffset: { width: 0, height: -2 },
+                        shadowOpacity: 0.1,
+                        shadowRadius: 4,
+                        elevation: 8,
+                      },
+                  headerShown: !isDesktop,
+                  headerStyle: {
+                    backgroundColor: '#2C1810',
+                    shadowColor: '#000',
+                    shadowOffset: { width: 0, height: 2 },
+                    shadowOpacity: 0.2,
+                    shadowRadius: 4,
+                    elevation: 4,
+                  },
+                  headerTintColor: '#FFF',
+                  headerTitleStyle: {
+                    fontWeight: '700',
+                    fontSize: 18,
+                  },
+                })}
+              >
+                {NAV_ITEMS.map((item) => (
+                  <Tab.Screen
+                    key={item.name}
+                    name={item.name}
+                    component={item.component}
+                    options={{ title: item.title }}
+                  />
+                ))}
+              </Tab.Navigator>
+            </NavigationContainer>
+          </View>
+        </View>
       </View>
     </View>
   );
@@ -117,5 +157,97 @@ const styles = StyleSheet.create({
     width: '100%',
     backgroundColor: '#000',
     overflow: 'hidden',
-  }
+  },
+  appWrapperDesktop: {
+    flexDirection: 'row',
+  },
+  sidebar: {
+    width: 260,
+    backgroundColor: '#121212',
+    borderRightWidth: 1,
+    borderRightColor: '#2A2A2A',
+    justifyContent: 'space-between',
+  },
+  sidebarBrand: {
+    paddingHorizontal: 20,
+    paddingVertical: 22,
+    borderBottomWidth: 1,
+    borderBottomColor: '#2A2A2A',
+    backgroundColor: '#1A110C',
+  },
+  sidebarBrandTitle: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: '#FFFFFF',
+  },
+  sidebarBrandSubtitle: {
+    fontSize: 12,
+    color: '#D2B48C',
+    marginTop: 4,
+    letterSpacing: 0.5,
+  },
+  sidebarNav: {
+    flex: 1,
+    paddingVertical: 14,
+    paddingHorizontal: 12,
+  },
+  sidebarItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderRadius: 12,
+    marginBottom: 6,
+  },
+  sidebarItemActive: {
+    backgroundColor: '#2C1810',
+    borderLeftWidth: 3,
+    borderLeftColor: '#8B4513',
+  },
+  sidebarIcon: {
+    marginRight: 12,
+  },
+  sidebarLabel: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#999999',
+  },
+  sidebarLabelActive: {
+    color: '#FFFFFF',
+  },
+  sidebarFooter: {
+    padding: 16,
+    borderTopWidth: 1,
+    borderTopColor: '#2A2A2A',
+  },
+  sidebarFooterText: {
+    fontSize: 12,
+    color: '#666666',
+    textAlign: 'center',
+  },
+  mainContent: {
+    flex: 1,
+    backgroundColor: '#000',
+  },
+  desktopHeader: {
+    height: 60,
+    backgroundColor: '#2C1810',
+    paddingHorizontal: 24,
+    justifyContent: 'center',
+    borderBottomWidth: 1,
+    borderBottomColor: '#3D2317',
+  },
+  desktopHeaderTitle: {
+    fontSize: 19,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
+  navigatorContainer: {
+    flex: 1,
+    width: '100%',
+  },
+  navigatorContainerDesktop: {
+    maxWidth: 1120,
+    alignSelf: 'center',
+  },
 });

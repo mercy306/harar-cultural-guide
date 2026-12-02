@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, Image, TouchableOpacity, Animated } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Image, TouchableOpacity, Animated, useWindowDimensions } from 'react-native';
 
 export default function HomeScreen({ navigation }) {
  const [expandedSection, setExpandedSection] = useState(null);
+ const { width } = useWindowDimensions();
+ const isDesktop = width >= 768;
  
  // Animation values
  const fadeAnim = new Animated.Value(0);
@@ -69,7 +71,7 @@ export default function HomeScreen({ navigation }) {
         <View style={styles.heroCard}>
           <Image 
             source={{ uri: 'https://cloudfront-eu-central-1.images.arcpublishing.com/thenational/AWKLZFXLBGFWO3DGPHGPJQ544U.jpg' }} 
-          style={styles.heroImage}
+          style={[styles.heroImage, isDesktop && styles.heroImageDesktop]}
          resizeMode="cover"
           />
         </View>
@@ -94,7 +96,7 @@ export default function HomeScreen({ navigation }) {
           {features.map((feature, index) => (
             <TouchableOpacity 
               key={index}
-          style={styles.featureCard}
+          style={[styles.featureCard, isDesktop && styles.featureCardDesktop]}
               onPress={() => handleFeaturePress(feature.screen, index)}
             >
               <View style={styles.featureIconContainer}>
@@ -400,6 +402,9 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 220,
   },
+ heroImageDesktop: {
+    height: 340,
+  },
  section: {
     padding: 20,
   },
@@ -450,6 +455,9 @@ const styles = StyleSheet.create({
     shadowRadius: 12,
     elevation: 6,
     alignItems: 'center',
+  },
+ featureCardDesktop: {
+    width: '18.5%',
   },
  featureIconContainer: {
     width: 70,
