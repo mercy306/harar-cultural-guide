@@ -201,7 +201,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 24,
     fontWeight: 'bold',
-   color: '#8B4513',
+    color: '#E0A96D',
     marginBottom: 15,
   },
   siteCard: {
@@ -243,11 +243,11 @@ const styles = StyleSheet.create({
   siteName: {
     fontSize: 18,
     fontWeight: 'bold',
-   color: '#8B4513',
+    color: '#E0A96D',
   },
   siteDescription: {
     fontSize: 14,
-   color: '#D2B48C',
+    color: '#E6D5C3',
     lineHeight: 20,
     marginBottom: 8,
   },
@@ -288,7 +288,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 22,
     fontWeight: 'bold',
-   color: '#8B4513',
+    color: '#E0A96D',
     marginBottom: 15,
     textAlign: 'center',
   },
@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
   },
   modalDescription: {
     fontSize: 16,
-   color: '#D2B48C',
+    color: '#E6D5C3',
     lineHeight: 24,
     marginBottom: 10,
   },

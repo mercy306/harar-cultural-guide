@@ -271,16 +271,16 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 20,
     marginHorizontal: 8,
-    backgroundColor: '#fff',
+    backgroundColor: '#1A1A1A',
     borderWidth: 2,
-    borderColor: '#2C1810',
+    borderColor: '#8B4513',
   },
   categoryChipActive: {
-    backgroundColor: '#2C1810',
+    backgroundColor: '#8B4513',
   },
   categoryChipText: {
     fontSize: 14,
-    color: '#2C1810',
+    color: '#E0A96D',
     fontWeight: 'bold',
   },
   categoryChipTextActive: {
@@ -312,7 +312,7 @@ const styles = StyleSheet.create({
   storyTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#8B4513',
+    color: '#E0A96D',
     marginBottom: 6,
   },
   storyDetails: {
@@ -369,7 +369,7 @@ const styles = StyleSheet.create({
   },
   harariWord: {
     fontSize: 15,
-    color: '#8B4513',
+    color: '#E0A96D',
     fontWeight: '600',
   },
   gatesContainer: {
@@ -378,7 +378,7 @@ const styles = StyleSheet.create({
   gatesTitle: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#8B4513',
+    color: '#E0A96D',
     marginBottom: 15,
     textAlign: 'center',
   },
@@ -432,12 +432,12 @@ const styles = StyleSheet.create({
   footerTitle: {
     fontSize: 22,
     fontWeight: 'bold',
-    color: '#8B4513',
+    color: '#E0A96D',
     marginBottom: 12,
   },
   footerText: {
     fontSize: 15,
-    color: '#D2B48C',
+    color: '#E6D5C3',
     lineHeight: 23,
   },
 });

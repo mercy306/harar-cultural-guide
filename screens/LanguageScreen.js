@@ -743,7 +743,7 @@ const styles = StyleSheet.create({
   },
   sectionTabText: {
     fontSize: 13,
-    color: '#8B4513',
+    color: '#E0A96D',
     fontWeight: 'bold',
   },
   sectionTabTextActive: {
@@ -779,7 +779,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#8B4513',
+    color: '#E0A96D',
   },
   dialogueItem: {
     marginBottom: 15,
@@ -810,7 +810,7 @@ const styles = StyleSheet.create({
   },
   proverbContext: {
     fontSize: 13,
-    color: '#666',
+    color: '#B8A594',
     fontStyle: 'italic',
     marginTop: 4,
   },

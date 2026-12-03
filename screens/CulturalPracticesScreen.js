@@ -213,11 +213,11 @@ const styles = StyleSheet.create({
   practiceTitle: {
     fontSize: 22,
     fontWeight: '700',
-    color: '#8B4513',
+    color: '#E0A96D',
   },
   practiceDescription: {
     fontSize: 16,
-    color: '#D2B48C',
+    color: '#E6D5C3',
     lineHeight: 24,
     marginBottom: 12,
   },
@@ -259,12 +259,12 @@ const styles = StyleSheet.create({
   footerTitle: {
     fontSize: 22,
     fontWeight: '700',
-    color: '#8B4513',
+    color: '#E0A96D',
     marginBottom: 12,
   },
   footerText: {
     fontSize: 15,
-    color: '#D2B48C',
+    color: '#E6D5C3',
     lineHeight: 23,
   },
 });

@@ -282,11 +282,11 @@ const styles = StyleSheet.create({
   foodName: {
     fontSize: 24,
     fontWeight: '700',
-    color: '#8B4513',
+    color: '#E0A96D',
   },
   foodDescription: {
     fontSize: 16,
-    color: '#D2B48C',
+    color: '#E6D5C3',
     lineHeight: 24,
   },
   expandedContent: {
@@ -298,7 +298,7 @@ const styles = StyleSheet.create({
   ingredientsTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#8B4513',
+    color: '#E0A96D',
     marginBottom: 12,
   },
   ingredientsList: {
@@ -311,12 +311,12 @@ const styles = StyleSheet.create({
   },
   ingredientDot: {
     fontSize: 16,
-    color: '#8B4513',
+    color: '#E0A96D',
     marginRight: 8,
   },
   ingredientText: {
     fontSize: 16,
-    color: '#D2B48C',
+    color: '#E6D5C3',
     flex: 1,
   },
   typeLabel: {
@@ -338,7 +338,7 @@ const styles = StyleSheet.create({
   tipsTitle: {
     fontSize: 22,
     fontWeight: '700',
-    color: '#8B4513',
+    color: '#E0A96D',
     marginBottom: 18,
   },
   tipCard: {

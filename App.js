@@ -58,7 +58,7 @@ export default function App() {
                     <Ionicons
                       name={isActive ? item.icon : item.iconOutline}
                       size={20}
-                      color={isActive ? '#D2B48C' : '#888888'}
+                      color={isActive ? '#E0A96D' : '#9E8B7B'}
                       style={styles.sidebarIcon}
                     />
                     <Text style={[styles.sidebarLabel, isActive && styles.sidebarLabelActive]}>
@@ -97,8 +97,8 @@ export default function App() {
                     const iconName = navItem ? (focused ? navItem.icon : navItem.iconOutline) : 'ellipse';
                     return <Ionicons name={iconName} size={size} color={color} />;
                   },
-                  tabBarActiveTintColor: '#8B4513',
-                  tabBarInactiveTintColor: '#4A4A4A',
+                  tabBarActiveTintColor: '#E0A96D',
+                  tabBarInactiveTintColor: '#9E8B7B',
                   tabBarStyle: isDesktop
                     ? { display: 'none' }
                     : {
@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
   sidebarItemActive: {
     backgroundColor: '#2C1810',
     borderLeftWidth: 3,
-    borderLeftColor: '#8B4513',
+    borderLeftColor: '#E0A96D',
   },
   sidebarIcon: {
     marginRight: 12,
@@ -210,7 +210,7 @@ const styles = StyleSheet.create({
   sidebarLabel: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#999999',
+    color: '#9E8B7B',
   },
   sidebarLabelActive: {
     color: '#FFFFFF',
