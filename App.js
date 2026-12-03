@@ -58,7 +58,7 @@ export default function App() {
                     <Ionicons
                       name={isActive ? item.icon : item.iconOutline}
                       size={20}
-                      color={isActive ? '#E0A96D' : '#9E8B7B'}
+                      color={isActive ? '#F0C27B' : '#B8A392'}
                       style={styles.sidebarIcon}
                     />
                     <Text style={[styles.sidebarLabel, isActive && styles.sidebarLabelActive]}>
@@ -97,13 +97,13 @@ export default function App() {
                     const iconName = navItem ? (focused ? navItem.icon : navItem.iconOutline) : 'ellipse';
                     return <Ionicons name={iconName} size={size} color={color} />;
                   },
-                  tabBarActiveTintColor: '#E0A96D',
-                  tabBarInactiveTintColor: '#9E8B7B',
+                  tabBarActiveTintColor: '#F0C27B',
+                  tabBarInactiveTintColor: '#B8A392',
                   tabBarStyle: isDesktop
                     ? { display: 'none' }
                     : {
-                        backgroundColor: '#1A1A1A',
-                        borderTopColor: '#333333',
+                        backgroundColor: '#241C18',
+                        borderTopColor: '#3E2F28',
                         borderTopWidth: 1,
                         paddingBottom: 8,
                         paddingTop: 8,
@@ -116,7 +116,7 @@ export default function App() {
                       },
                   headerShown: !isDesktop,
                   headerStyle: {
-                    backgroundColor: '#2C1810',
+                    backgroundColor: '#5C3422',
                     shadowColor: '#000',
                     shadowOffset: { width: 0, height: 2 },
                     shadowOpacity: 0.2,
@@ -150,12 +150,12 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000',
+    backgroundColor: '#14100E',
   },
   appWrapper: {
     flex: 1,
     width: '100%',
-    backgroundColor: '#000',
+    backgroundColor: '#14100E',
     overflow: 'hidden',
   },
   appWrapperDesktop: {
@@ -163,17 +163,17 @@ const styles = StyleSheet.create({
   },
   sidebar: {
     width: 260,
-    backgroundColor: '#121212',
+    backgroundColor: '#1E1815',
     borderRightWidth: 1,
-    borderRightColor: '#2A2A2A',
+    borderRightColor: '#3E2F28',
     justifyContent: 'space-between',
   },
   sidebarBrand: {
     paddingHorizontal: 20,
     paddingVertical: 22,
     borderBottomWidth: 1,
-    borderBottomColor: '#2A2A2A',
-    backgroundColor: '#1A110C',
+    borderBottomColor: '#3E2F28',
+    backgroundColor: '#4A2819',
   },
   sidebarBrandTitle: {
     fontSize: 20,
@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
   },
   sidebarBrandSubtitle: {
     fontSize: 12,
-    color: '#D2B48C',
+    color: '#F0C27B',
     marginTop: 4,
     letterSpacing: 0.5,
   },
@@ -200,9 +200,9 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   sidebarItemActive: {
-    backgroundColor: '#2C1810',
+    backgroundColor: '#5C3422',
     borderLeftWidth: 3,
-    borderLeftColor: '#E0A96D',
+    borderLeftColor: '#F0C27B',
   },
   sidebarIcon: {
     marginRight: 12,
@@ -210,7 +210,7 @@ const styles = StyleSheet.create({
   sidebarLabel: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#9E8B7B',
+    color: '#B8A392',
   },
   sidebarLabelActive: {
     color: '#FFFFFF',
@@ -218,24 +218,24 @@ const styles = StyleSheet.create({
   sidebarFooter: {
     padding: 16,
     borderTopWidth: 1,
-    borderTopColor: '#2A2A2A',
+    borderTopColor: '#3E2F28',
   },
   sidebarFooterText: {
     fontSize: 12,
-    color: '#666666',
+    color: '#9E8B7B',
     textAlign: 'center',
   },
   mainContent: {
     flex: 1,
-    backgroundColor: '#000',
+    backgroundColor: '#14100E',
   },
   desktopHeader: {
     height: 60,
-    backgroundColor: '#2C1810',
+    backgroundColor: '#5C3422',
     paddingHorizontal: 24,
     justifyContent: 'center',
     borderBottomWidth: 1,
-    borderBottomColor: '#3D2317',
+    borderBottomColor: '#7A4930',
   },
   desktopHeaderTitle: {
     fontSize: 19,

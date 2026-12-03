@@ -184,10 +184,10 @@ export default function TraditionalFoodsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0A0A0A',
+    backgroundColor: '#14100E',
   },
   header: {
-    backgroundColor: '#2C1810',
+    backgroundColor: '#5C3422',
     padding: 25,
     alignItems: 'center',
   },
@@ -203,7 +203,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   introSection: {
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#241C18',
     margin: 15,
     padding: 18,
     borderRadius: 10,
@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   categoryChip: {
-    backgroundColor: '#8B4513',
+    backgroundColor: '#B5652D',
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: 20,
@@ -230,7 +230,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   foodCard: {
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#241C18',
     marginHorizontal: 15,
     marginBottom: 20,
     borderRadius: 20,
@@ -254,7 +254,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   audioButton: {
-    backgroundColor: '#8B4513',
+    backgroundColor: '#B5652D',
     width: 30,
     height: 30,
     borderRadius: 15,
@@ -267,7 +267,7 @@ const styles = StyleSheet.create({
     color: '#fff',
   },
   smallAudioButton: {
-    backgroundColor: '#8B4513',
+    backgroundColor: '#B5652D',
     width: 24,
     height: 24,
     borderRadius: 12,
@@ -282,7 +282,7 @@ const styles = StyleSheet.create({
   foodName: {
     fontSize: 24,
     fontWeight: '700',
-    color: '#E0A96D',
+    color: '#F0C27B',
   },
   foodDescription: {
     fontSize: 16,
@@ -298,7 +298,7 @@ const styles = StyleSheet.create({
   ingredientsTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#E0A96D',
+    color: '#F0C27B',
     marginBottom: 12,
   },
   ingredientsList: {
@@ -311,7 +311,7 @@ const styles = StyleSheet.create({
   },
   ingredientDot: {
     fontSize: 16,
-    color: '#E0A96D',
+    color: '#F0C27B',
     marginRight: 8,
   },
   ingredientText: {
@@ -325,7 +325,7 @@ const styles = StyleSheet.create({
     marginTop: 3,
   },
   diningTipsSection: {
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#241C18',
     margin: 15,
     padding: 24,
     borderRadius: 20,
@@ -338,7 +338,7 @@ const styles = StyleSheet.create({
   tipsTitle: {
     fontSize: 22,
     fontWeight: '700',
-    color: '#E0A96D',
+    color: '#F0C27B',
     marginBottom: 18,
   },
   tipCard: {

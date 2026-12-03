@@ -352,10 +352,10 @@ export default function HomeScreen({ navigation }) {
 const styles = StyleSheet.create({
  container: {
     flex: 1,
-    backgroundColor: '#0A0A0A',
+    backgroundColor: '#14100E',
   },
  header: {
-    backgroundColor: '#2C1810',
+    backgroundColor: '#5C3422',
     paddingVertical: 50,
     paddingHorizontal: 25,
     alignItems: 'center',
@@ -409,7 +409,7 @@ const styles = StyleSheet.create({
     padding: 20,
   },
  introCard: {
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#241C18',
     borderRadius: 20,
     padding: 28,
     borderWidth: 0,
@@ -422,7 +422,7 @@ const styles = StyleSheet.create({
  introTitle: {
     fontSize: 28,
     fontWeight: '700',
-    color: '#E0A96D',
+    color: '#F0C27B',
     marginBottom: 16,
   },
  introText: {
@@ -433,7 +433,7 @@ const styles = StyleSheet.create({
  sectionTitle: {
     fontSize: 26,
     fontWeight: '700',
-    color: '#E0A96D',
+    color: '#F0C27B',
     marginBottom: 20,
     marginLeft: 5,
   },
@@ -444,7 +444,7 @@ const styles = StyleSheet.create({
   },
  featureCard: {
     width: '48%',
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#241C18',
     borderRadius: 20,
     padding: 20,
     marginBottom: 16,
@@ -463,12 +463,12 @@ const styles = StyleSheet.create({
     width: 70,
     height: 70,
     borderRadius: 35,
-    backgroundColor: '#3E2723',
+    backgroundColor: '#5C3422',
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 12,
     borderWidth: 0,
-    shadowColor: '#8B4513',
+    shadowColor: '#B5652D',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
@@ -485,11 +485,11 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
  factsCard: {
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#241C18',
     borderRadius: 15,
     padding: 15,
     borderWidth: 1,
-    borderColor: '#3A261B',
+    borderColor: '#5A3B2A',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.3,
@@ -510,7 +510,7 @@ const styles = StyleSheet.create({
   },
  factLabel: {
     fontSize: 13,
-    color: '#E0A96D',
+    color: '#F0C27B',
     fontWeight: '600',
     marginBottom: 3,
   },
@@ -521,14 +521,14 @@ const styles = StyleSheet.create({
   },
  divider: {
     height: 1,
-    backgroundColor: '#2E221B',
+    backgroundColor: '#4A3529',
     marginVertical: 5,
   },
  cultureHighlightCard: {
-    backgroundColor: '#231710',
+    backgroundColor: '#3A2419',
     borderRadius: 15,
     borderWidth: 1,
-    borderColor: '#8B4513',
+    borderColor: '#B5652D',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
@@ -546,7 +546,7 @@ const styles = StyleSheet.create({
  cultureHighlightTitle: {
     fontSize: 26,
     fontWeight: 'bold',
-    color: '#E0A96D',
+    color: '#F0C27B',
     marginBottom: 12,
   },
  cultureHighlightText: {
@@ -564,7 +564,7 @@ const styles = StyleSheet.create({
     marginTop: 18,
     paddingTop: 18,
     borderTopWidth: 1,
-    borderTopColor: '#3A261B',
+    borderTopColor: '#5A3B2A',
   },
  statItem: {
     alignItems: 'center',
@@ -572,7 +572,7 @@ const styles = StyleSheet.create({
  statNumber: {
     fontSize: 22,
     fontWeight: 'bold',
-    color: '#E0A96D',
+    color: '#F0C27B',
     marginBottom: 4,
   },
  statDescription: {
@@ -581,13 +581,13 @@ const styles = StyleSheet.create({
   },
  statDivider: {
     width: 1,
-    backgroundColor: '#3A261B',
+    backgroundColor: '#5A3B2A',
   },
  timelineCard: {
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#241C18',
     borderRadius: 15,
     borderWidth: 1,
-    borderColor: '#3A261B',
+    borderColor: '#5A3B2A',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.3,
@@ -611,17 +611,17 @@ const styles = StyleSheet.create({
     width: 14,
     height: 14,
     borderRadius: 7,
-    backgroundColor: '#E0A96D',
+    backgroundColor: '#F0C27B',
     marginRight: 12,
     borderWidth: 2,
-    borderColor: '#8B4513',
+    borderColor: '#B5652D',
   },
  timelineContent: {
     flex: 1,
   },
  timelineDate: {
     fontSize: 13,
-    color: '#E0A96D',
+    color: '#F0C27B',
     fontWeight: 'bold',
     marginBottom: 3,
   },
@@ -630,12 +630,12 @@ const styles = StyleSheet.create({
     color: '#E6D5C3',
   },
  traditionCard: {
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#241C18',
     borderRadius: 12,
     padding: 16,
     marginBottom: 10,
     borderWidth: 1,
-    borderColor: '#3A261B',
+    borderColor: '#5A3B2A',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,
@@ -650,12 +650,12 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: '#2C1810',
+    backgroundColor: '#5C3422',
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
     borderWidth: 1,
-    borderColor: '#8B4513',
+    borderColor: '#B5652D',
   },
  traditionEmoji: {
     fontSize: 24,
@@ -663,18 +663,18 @@ const styles = StyleSheet.create({
  traditionTitle: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#E0A96D',
+    color: '#F0C27B',
     flex: 1,
   },
  traditionArrow: {
     fontSize: 18,
-    color: '#E0A96D',
+    color: '#F0C27B',
   },
  traditionContent: {
     marginTop: 12,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#2E221B',
+    borderTopColor: '#4A3529',
     paddingLeft: 60,
   },
  traditionDetail: {
@@ -690,11 +690,11 @@ const styles = StyleSheet.create({
   },
  festivalTile: {
     width: '48%',
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#241C18',
     borderRadius: 12,
     marginBottom: 10,
     borderWidth: 1,
-    borderColor: '#3A261B',
+    borderColor: '#5A3B2A',
     overflow: 'hidden',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
@@ -723,14 +723,14 @@ const styles = StyleSheet.create({
  festivalTileName: {
     fontSize: 15,
     fontWeight: 'bold',
-    color: '#E0A96D',
+    color: '#F0C27B',
   },
  communityCard: {
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#241C18',
     borderRadius: 15,
     padding: 22,
     borderWidth: 1,
-    borderColor: '#3A261B',
+    borderColor: '#5A3B2A',
     alignItems: 'center',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 3 },
@@ -745,7 +745,7 @@ const styles = StyleSheet.create({
  communityTitle: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#E0A96D',
+    color: '#F0C27B',
     marginBottom: 16,
   },
  regionPills: {
@@ -754,13 +754,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
  regionPill: {
-    backgroundColor: '#2C1810',
+    backgroundColor: '#5C3422',
     paddingHorizontal: 18,
     paddingVertical: 9,
     borderRadius: 20,
     margin: 4,
     borderWidth: 1,
-    borderColor: '#8B4513',
+    borderColor: '#B5652D',
   },
  regionPillText: {
     fontSize: 13,

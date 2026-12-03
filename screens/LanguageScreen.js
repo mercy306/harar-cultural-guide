@@ -700,10 +700,10 @@ export default function LanguageScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0A0A0A',
+    backgroundColor: '#14100E',
   },
   header: {
-    backgroundColor: '#2C1810',
+    backgroundColor: '#5C3422',
     padding: 25,
     alignItems: 'center',
   },
@@ -726,16 +726,16 @@ const styles = StyleSheet.create({
   sectionTab: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#241C18',
     paddingHorizontal: 18,
     paddingVertical: 12,
     borderRadius: 25,
     marginHorizontal: 6,
     borderWidth: 2,
-    borderColor: '#8B4513',
+    borderColor: '#B5652D',
   },
   sectionTabActive: {
-    backgroundColor: '#8B4513',
+    backgroundColor: '#B5652D',
   },
   sectionTabIcon: {
     fontSize: 18,
@@ -743,7 +743,7 @@ const styles = StyleSheet.create({
   },
   sectionTabText: {
     fontSize: 13,
-    color: '#E0A96D',
+    color: '#F0C27B',
     fontWeight: 'bold',
   },
   sectionTabTextActive: {
@@ -754,7 +754,7 @@ const styles = StyleSheet.create({
     padding: 15,
   },
   sectionCard: {
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#241C18',
     borderRadius: 12,
     padding: 18,
     marginBottom: 15,
@@ -770,7 +770,7 @@ const styles = StyleSheet.create({
     marginBottom: 15,
     paddingBottom: 10,
     borderBottomWidth: 2,
-    borderBottomColor: '#8B4513',
+    borderBottomColor: '#B5652D',
   },
   sectionIcon: {
     fontSize: 32,
@@ -779,7 +779,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#E0A96D',
+    color: '#F0C27B',
   },
   dialogueItem: {
     marginBottom: 15,
@@ -793,7 +793,7 @@ const styles = StyleSheet.create({
     marginBottom: 5,
   },
   audioButton: {
-    backgroundColor: '#8B4513',
+    backgroundColor: '#B5652D',
     width: 40,
     height: 40,
     borderRadius: 20,
@@ -815,7 +815,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   smallAudioButton: {
-    backgroundColor: '#8B4513',
+    backgroundColor: '#B5652D',
     width: 30,
     height: 30,
     borderRadius: 15,
@@ -859,17 +859,17 @@ const styles = StyleSheet.create({
     marginTop: 3,
   },
   grammarRule: {
-    backgroundColor: '#2C1810',
+    backgroundColor: '#5C3422',
     padding: 12,
     borderRadius: 8,
     marginBottom: 12,
     borderLeftWidth: 4,
-    borderLeftColor: '#8B4513',
+    borderLeftColor: '#B5652D',
   },
   ruleLabel: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#8B4513',
+    color: '#B5652D',
     marginBottom: 4,
   },
   ruleText: {
@@ -883,7 +883,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     paddingVertical: 8,
     paddingHorizontal: 12,
-    backgroundColor: '#2C1810',
+    backgroundColor: '#5C3422',
     borderRadius: 8,
   },
   exampleLeft: {
@@ -891,7 +891,7 @@ const styles = StyleSheet.create({
   },
   arrow: {
     fontSize: 20,
-    color: '#8B4513',
+    color: '#B5652D',
     marginHorizontal: 10,
   },
   typeLabel: {
@@ -917,7 +917,7 @@ const styles = StyleSheet.create({
   },
   playingIndicator: {
     fontSize: 12,
-    color: '#8B4513',
+    color: '#B5652D',
     marginTop: 3,
     fontStyle: 'italic',
   },
@@ -928,7 +928,7 @@ const styles = StyleSheet.create({
   },
 
   practiceCard: {
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#241C18',
     borderRadius: 12,
     padding: 20,
     marginBottom: 15,
@@ -950,7 +950,7 @@ const styles = StyleSheet.create({
   practiceTitle: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#8B4513',
+    color: '#B5652D',
   },
   practiceHint: {
     fontSize: 14,
@@ -958,7 +958,7 @@ const styles = StyleSheet.create({
     fontStyle: 'italic',
   },
   scenarioDetail: {
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#241C18',
     borderRadius: 12,
     padding: 20,
   },
@@ -968,7 +968,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     paddingBottom: 15,
     borderBottomWidth: 2,
-    borderBottomColor: '#8B4513',
+    borderBottomColor: '#B5652D',
   },
   scenarioIcon: {
     fontSize: 36,
@@ -977,7 +977,7 @@ const styles = StyleSheet.create({
   scenarioTitle: {
     fontSize: 22,
     fontWeight: 'bold',
-    color: '#8B4513',
+    color: '#B5652D',
   },
   conversationBox: {
     marginBottom: 20,
@@ -988,12 +988,12 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   speakerA: {
-    backgroundColor: '#2C1810',
+    backgroundColor: '#5C3422',
     borderLeftWidth: 4,
-    borderLeftColor: '#8B4513',
+    borderLeftColor: '#B5652D',
   },
   speakerB: {
-    backgroundColor: '#3E2723',
+    backgroundColor: '#5C3422',
     borderLeftWidth: 4,
     borderLeftColor: '#D2B48C',
   },
@@ -1007,12 +1007,12 @@ const styles = StyleSheet.create({
     marginTop: 10,
     paddingTop: 15,
     borderTopWidth: 2,
-    borderTopColor: '#8B4513',
+    borderTopColor: '#B5652D',
   },
   quizTitle: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#8B4513',
+    color: '#B5652D',
     marginBottom: 12,
   },
   quizQuestion: {
@@ -1022,7 +1022,7 @@ const styles = StyleSheet.create({
     lineHeight: 22,
   },
   quizOption: {
-    backgroundColor: '#2C1810',
+    backgroundColor: '#5C3422',
     padding: 12,
     borderRadius: 8,
     marginBottom: 8,
@@ -1034,17 +1034,17 @@ const styles = StyleSheet.create({
     color: '#333',
   },
   correctAnswer: {
-    backgroundColor: '#3E2723',
-    borderColor: '#8B4513',
+    backgroundColor: '#5C3422',
+    borderColor: '#B5652D',
   },
   wrongAnswer: {
     backgroundColor: '#4A2C2A',
-    borderColor: '#8B4513',
+    borderColor: '#B5652D',
   },
   resultBox: {
     marginTop: 15,
     padding: 15,
-    backgroundColor: '#2C1810',
+    backgroundColor: '#5C3422',
     borderRadius: 8,
     alignItems: 'center',
   },
@@ -1060,13 +1060,13 @@ const styles = StyleSheet.create({
     color: '#999',
   },
   correctResultBox: {
-    backgroundColor: '#3E2723',
-    borderColor: '#8B4513',
+    backgroundColor: '#5C3422',
+    borderColor: '#B5652D',
     borderWidth: 1,
   },
   wrongResultBox: {
     backgroundColor: '#4A2C2A',
-    borderColor: '#8B4513',
+    borderColor: '#B5652D',
     borderWidth: 1,
   },
   resultExplanation: {
@@ -1077,7 +1077,7 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   retryButton: {
-    backgroundColor: '#8B4513',
+    backgroundColor: '#B5652D',
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: 8,
@@ -1091,16 +1091,16 @@ const styles = StyleSheet.create({
     marginBottom: 15,
   },
   searchInput: {
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#241C18',
     borderRadius: 10,
     padding: 15,
     fontSize: 16,
     borderWidth: 1,
-    borderColor: '#8B4513',
+    borderColor: '#B5652D',
     color: '#D2B48C',
   },
   dictItem: {
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#241C18',
     borderRadius: 10,
     padding: 15,
     marginBottom: 10,
@@ -1120,12 +1120,12 @@ const styles = StyleSheet.create({
   },
   dictPlaying: {
     fontSize: 12,
-    color: '#8B4513',
+    color: '#B5652D',
     marginTop: 3,
     fontStyle: 'italic',
   },
   categoryBadge: {
-    backgroundColor: '#8B4513',
+    backgroundColor: '#B5652D',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 12,

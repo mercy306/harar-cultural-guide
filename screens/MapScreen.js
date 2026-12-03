@@ -170,10 +170,10 @@ export default function MapScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0A0A0A',
+    backgroundColor: '#14100E',
   },
   mapHeader: {
-    backgroundColor: '#2C1810',
+    backgroundColor: '#5C3422',
     padding: 20,
     alignItems: 'center',
   },
@@ -192,7 +192,7 @@ const styles = StyleSheet.create({
   openMapText: {
     fontSize: 16,
     fontWeight: 'bold',
-   color: '#8B4513',
+   color: '#B5652D',
   },
   sitesList: {
     flex: 1,
@@ -201,11 +201,11 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#E0A96D',
+    color: '#F0C27B',
     marginBottom: 15,
   },
   siteCard: {
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#241C18',
     borderRadius: 10,
     marginBottom: 15,
     overflow: 'hidden',
@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   audioButton: {
-    backgroundColor: '#8B4513',
+    backgroundColor: '#B5652D',
     width: 30,
     height: 30,
     borderRadius: 15,
@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
   siteName: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#E0A96D',
+    color: '#F0C27B',
   },
   siteDescription: {
     fontSize: 14,
@@ -257,7 +257,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   directionsButton: {
-    backgroundColor: '#8B4513',
+    backgroundColor: '#B5652D',
     paddingVertical: 8,
     paddingHorizontal: 15,
     borderRadius: 8,
@@ -279,7 +279,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   modalContent: {
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#241C18',
     borderRadius: 15,
     padding: 25,
     width: '85%',
@@ -288,7 +288,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 22,
     fontWeight: 'bold',
-    color: '#E0A96D',
+    color: '#F0C27B',
     marginBottom: 15,
     textAlign: 'center',
   },
@@ -323,7 +323,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   closeButton: {
-    backgroundColor: '#8B4513',
+    backgroundColor: '#B5652D',
     padding: 12,
     borderRadius: 8,
     alignItems: 'center',

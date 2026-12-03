@@ -153,10 +153,10 @@ export default function CulturalPracticesScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0A0A0A',
+    backgroundColor: '#14100E',
   },
   header: {
-    backgroundColor: '#2C1810',
+    backgroundColor: '#5C3422',
     padding: 25,
     alignItems: 'center',
   },
@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   practiceCard: {
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#241C18',
     marginHorizontal: 15,
     marginTop: 15,
     borderRadius: 20,
@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   audioButton: {
-    backgroundColor: '#8B4513',
+    backgroundColor: '#B5652D',
     width: 30,
     height: 30,
     borderRadius: 15,
@@ -213,7 +213,7 @@ const styles = StyleSheet.create({
   practiceTitle: {
     fontSize: 22,
     fontWeight: '700',
-    color: '#E0A96D',
+    color: '#F0C27B',
   },
   practiceDescription: {
     fontSize: 16,
@@ -246,7 +246,7 @@ const styles = StyleSheet.create({
     fontStyle: 'italic',
   },
   footerSection: {
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#241C18',
     margin: 15,
     padding: 24,
     borderRadius: 20,
@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
   footerTitle: {
     fontSize: 22,
     fontWeight: '700',
-    color: '#E0A96D',
+    color: '#F0C27B',
     marginBottom: 12,
   },
   footerText: {

@@ -32,7 +32,7 @@ export default function ModernCard({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#241C18',
     marginVertical: 8,
     marginHorizontal: 15,
   },

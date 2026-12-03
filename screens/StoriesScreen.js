@@ -243,10 +243,10 @@ export default function StoriesScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0A0A0A',
+    backgroundColor: '#14100E',
   },
   header: {
-    backgroundColor: '#2C1810',
+    backgroundColor: '#5C3422',
     padding: 25,
     alignItems: 'center',
   },
@@ -271,23 +271,23 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 20,
     marginHorizontal: 8,
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#241C18',
     borderWidth: 2,
-    borderColor: '#8B4513',
+    borderColor: '#B5652D',
   },
   categoryChipActive: {
-    backgroundColor: '#8B4513',
+    backgroundColor: '#B5652D',
   },
   categoryChipText: {
     fontSize: 14,
-    color: '#E0A96D',
+    color: '#F0C27B',
     fontWeight: 'bold',
   },
   categoryChipTextActive: {
     color: '#fff',
   },
   storyCard: {
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#241C18',
     marginHorizontal: 15,
     marginTop: 15,
     borderRadius: 20,
@@ -312,7 +312,7 @@ const styles = StyleSheet.create({
   storyTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#E0A96D',
+    color: '#F0C27B',
     marginBottom: 6,
   },
   storyDetails: {
@@ -355,7 +355,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   inlineAudioButton: {
-    backgroundColor: '#8B4513',
+    backgroundColor: '#B5652D',
     width: 20,
     height: 20,
     borderRadius: 10,
@@ -369,7 +369,7 @@ const styles = StyleSheet.create({
   },
   harariWord: {
     fontSize: 15,
-    color: '#E0A96D',
+    color: '#F0C27B',
     fontWeight: '600',
   },
   gatesContainer: {
@@ -378,7 +378,7 @@ const styles = StyleSheet.create({
   gatesTitle: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#E0A96D',
+    color: '#F0C27B',
     marginBottom: 15,
     textAlign: 'center',
   },
@@ -398,7 +398,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   audioButton: {
-    backgroundColor: '#8B4513',
+    backgroundColor: '#B5652D',
     width: 30,
     height: 30,
     borderRadius: 15,
@@ -424,7 +424,7 @@ const styles = StyleSheet.create({
     fontStyle: 'italic',
   },
   footerSection: {
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#241C18',
     margin: 15,
     padding: 20,
     borderRadius: 12,
@@ -432,7 +432,7 @@ const styles = StyleSheet.create({
   footerTitle: {
     fontSize: 22,
     fontWeight: 'bold',
-    color: '#E0A96D',
+    color: '#F0C27B',
     marginBottom: 12,
   },
   footerText: {
