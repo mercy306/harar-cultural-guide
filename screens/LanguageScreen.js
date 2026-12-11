@@ -1,38 +1,376 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput } from 'react-native';
+import React, { useEffect, useState, useRef } from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Platform, Modal, Switch } from 'react-native';
+import EditorialHero from '../components/EditorialHero';
+import { makeVoiceKey } from '../audio/voiceKey';
+import { getBundledVoice } from '../audio/manifest';
+import { loadRecordings, saveRecording, removeRecording, buildVoicePack } from '../audio/voiceStore';
+import { playVoiceSource, stopVoice, resolveAssetUri } from '../audio/playVoice';
 
 export default function LanguageScreen() {
+  const serifFont = Platform.OS === 'web' ? 'Georgia, "Times New Roman", serif' : 'serif';
+  const [selectedLanguage, setSelectedLanguage] = useState('harari');
   const [selectedSection, setSelectedSection] = useState('conversations');
   const [searchTerm, setSearchTerm] = useState('');
   const [playingId, setPlayingId] = useState(null);
+  const [recordedAudio, setRecordedAudio] = useState({});
+  const [recordingId, setRecordingId] = useState(null);
+  const [studioOpen, setStudioOpen] = useState(false);
+  const [studioQuery, setStudioQuery] = useState('');
+  const [aiFallbackEnabled, setAiFallbackEnabled] = useState(true);
+  const mediaRecorderRef = useRef(null);
+  const audioChunksRef = useRef([]);
 
-  // Audio playback function
-  const playAudio = (text, id) => {
-    if ('speechSynthesis' in window) {
-      // Cancel any currently playing audio
-      window.speechSynthesis.cancel();
+  const LANGUAGES = [
+    { id: 'harari', label: 'HARARI (GEY SINAN)', subtitle: 'Native language of Harar Jugol' },
+    { id: 'amharic', label: 'AMHARIC (አማርኛ)', subtitle: 'Ethiopian national working language' },
+    { id: 'oromo', label: 'AFAAN OROMOO', subtitle: 'Widely spoken across Hararghe & Oromia' },
+    { id: 'arabic', label: 'ARABIC (العربية)', subtitle: 'Historic trade & scholarly language in Harar' },
+  ];
 
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.rate = 0.8; // Slower for better pronunciation
-      utterance.pitch = 1;
-      utterance.volume = 1;
+  const otherLanguagesData = {
+    amharic: [
+      {
+        category: 'Greetings & Courtesy',
+        phrases: [
+          { word: 'Selam', english: 'Hello / Peace', pronunciation: 'seh-LAHM' },
+          { word: 'Endemin neh / nesh?', english: 'How are you? (m / f)', pronunciation: 'en-deh-MIN neh / nesh' },
+          { word: 'Dehna negn', english: 'I am fine', pronunciation: 'deh-NAH neny' },
+          { word: 'Ameseginalehu', english: 'Thank you', pronunciation: 'ah-meh-seh-gi-NAH-leh-hu' },
+          { word: 'Yiqirta', english: 'Excuse me / Sorry', pronunciation: 'yih-QIR-tah' },
+          { word: 'Dehna hun / hugni', english: 'Goodbye', pronunciation: 'deh-NAH hoon' },
+        ],
+      },
+      {
+        category: 'Market & Directions',
+        phrases: [
+          { word: 'Sint new?', english: 'How much is it?', pronunciation: 'sint new' },
+          { word: 'Wud new', english: 'It is expensive', pronunciation: 'wood new' },
+          { word: 'Qenes', english: 'Reduce the price', pronunciation: 'qeh-NES' },
+          { word: 'Yet new?', english: 'Where is it?', pronunciation: 'yet new' },
+          { word: 'Buna / Shai', english: 'Coffee / Tea', pronunciation: 'BOO-nah / shy' },
+          { word: 'Wuha', english: 'Water', pronunciation: 'WOO-hah' },
+        ],
+      },
+      {
+        category: 'Numbers 1–5',
+        phrases: [
+          { word: 'And', english: 'One', pronunciation: 'ahnd' },
+          { word: 'Hulet', english: 'Two', pronunciation: 'hoo-LET' },
+          { word: 'Sost', english: 'Three', pronunciation: 'sohst' },
+          { word: 'Arat', english: 'Four', pronunciation: 'ah-RAHT' },
+          { word: 'Amist', english: 'Five', pronunciation: 'ah-MIST' },
+        ],
+      },
+    ],
+    oromo: [
+      {
+        category: 'Greetings & Courtesy',
+        phrases: [
+          { word: 'Akkam?', english: 'Hello / How are you?', pronunciation: 'ahk-KAHM' },
+          { word: 'Nagaa koo ti', english: 'I am fine (Peace)', pronunciation: 'nah-GAA koo tee' },
+          { word: 'Galatoomi', english: 'Thank you', pronunciation: 'gah-lah-TOO-mee' },
+          { word: 'Dhiifama', english: 'Excuse me / Sorry', pronunciation: 'dhee-FAH-mah' },
+          { word: 'Nagaan bulaa', english: 'Good night / Stay in peace', pronunciation: 'nah-GAAN boo-LAA' },
+          { word: 'Nagaatti', english: 'Goodbye', pronunciation: 'nah-GAAT-tee' },
+        ],
+      },
+      {
+        category: 'Market & Directions',
+        phrases: [
+          { word: 'Gatiin isaa meeqa?', english: 'How much is this?', pronunciation: 'gah-TEEN ee-SAA MEE-qah' },
+          { word: 'Mi’aa dha', english: 'It is expensive', pronunciation: 'mee-AA dhah' },
+          { word: 'Eessa jira?', english: 'Where is it?', pronunciation: 'EES-sah jee-rah' },
+          { word: 'Buna / Shaayii', english: 'Coffee / Tea', pronunciation: 'BOO-nah / shaa-YEE' },
+          { word: 'Bishaan', english: 'Water', pronunciation: 'bee-SHAAN' },
+        ],
+      },
+      {
+        category: 'Numbers 1–5',
+        phrases: [
+          { word: 'Tokko', english: 'One', pronunciation: 'TOHK-ko' },
+          { word: 'Lama', english: 'Two', pronunciation: 'LAH-mah' },
+          { word: 'Sadii', english: 'Three', pronunciation: 'sah-DEE' },
+          { word: 'Afur', english: 'Four', pronunciation: 'ah-FOOR' },
+          { word: 'Shan', english: 'Five', pronunciation: 'shahn' },
+        ],
+      },
+    ],
+    arabic: [
+      {
+        category: 'Greetings & Courtesy',
+        phrases: [
+          {
+            word: 'As-salamu alaykum',
+            nativeText: 'السلام عليكم',
+            english: 'Peace be upon you (Hello)',
+            pronunciation: 'as-sah-LAA-mu ah-LAY-koom',
+            audioUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Ar-%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85_%D8%B9%D9%84%D9%8A%D9%83%D9%85.oga',
+          },
+          { word: 'Wa alaykum as-salam', nativeText: 'وعليكم السلام', english: 'And upon you be peace', pronunciation: 'wah ah-LAY-koom as-sah-LAAM' },
+          { word: 'Kayfa haluk?', nativeText: 'كيف حالك؟', english: 'How are you?', pronunciation: 'KAY-fah HAA-look' },
+          { word: 'Alhamdulillah, bikhayr', nativeText: 'الحمد لله بخير', english: 'Praise God, I am well', pronunciation: 'al-ham-doo-lil-LAAH bee-KHAYR' },
+          {
+            word: 'Shukran',
+            nativeText: 'شُكْرًا',
+            english: 'Thank you',
+            pronunciation: 'SHOOK-ran',
+            audioUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Ar-%D8%B4%D9%8F%D9%83%D9%8F%D8%B1%D9%8B%D8%A7.ogg',
+          },
+          { word: 'Afwan', nativeText: 'عفواً', english: 'Excuse me / You’re welcome', pronunciation: 'AF-wan' },
+        ],
+      },
+      {
+        category: 'Market & Hospitality',
+        phrases: [
+          { word: 'Bikam hatha?', english: 'How much is this?', pronunciation: 'bee-KAM HAA-tha' },
+          { word: 'Ayna as-suq?', english: 'Where is the market?', pronunciation: 'AY-nah as-SOOQ' },
+          { word: 'Qahwa / Shai', english: 'Coffee / Tea', pronunciation: 'QAH-wah / shy' },
+          { word: 'Ma’', english: 'Water', pronunciation: 'maa' },
+          { word: 'Ahlan wa sahlan', english: 'Welcome', pronunciation: 'AH-lan wah SAH-lan' },
+        ],
+      },
+    ],
+  };
 
-      // Try to use a voice that works better for Ethiopian languages
-      const voices = window.speechSynthesis.getVoices();
-      // Prefer English voice as fallback since Harari voices aren't standard
-      const englishVoice = voices.find(voice => voice.lang.includes('en'));
-      if (englishVoice) {
-        utterance.voice = englishVoice;
+  // Restore real-voice takes recorded in a previous session (IndexedDB on web).
+  useEffect(() => {
+    let active = true;
+    loadRecordings()
+      .then((rows) => {
+        if (!active) return;
+        const urls = {};
+        rows.forEach((row) => {
+          if (row && row.key && row.blob && typeof URL !== 'undefined' && URL.createObjectURL) {
+            try {
+              urls[row.key] = URL.createObjectURL(row.blob);
+            } catch {
+              // Ignore unreadable takes.
+            }
+          }
+        });
+        setRecordedAudio(urls);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Never leave the microphone recording after leaving the screen.
+  useEffect(
+    () => () => {
+      if (mediaRecorderRef.current) {
+        try {
+          mediaRecorderRef.current.stop();
+        } catch {
+          // Ignore a recorder that already stopped.
+        }
+        mediaRecorderRef.current = null;
       }
+    },
+    []
+  );
 
-      utterance.onstart = () => setPlayingId(id);
-      utterance.onend = () => setPlayingId(null);
-      utterance.onerror = () => setPlayingId(null);
-
-      window.speechSynthesis.speak(utterance);
-    } else {
-      alert('Audio playback is not supported in this browser');
+  const playAiFallback = (spokenText, language, displayId) => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      alert('Audio playback is not supported in this browser.');
+      return;
     }
+
+    const ttsLang =
+      language === 'amharic' || language === 'harari'
+        ? 'am'
+        : language === 'arabic'
+          ? 'ar'
+          : language === 'oromo'
+            ? 'om'
+            : 'en';
+
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(spokenText);
+    utterance.rate = 0.85;
+    utterance.pitch = 1;
+    utterance.volume = 1;
+    utterance.lang = ttsLang;
+
+    const voices = window.speechSynthesis.getVoices();
+    const matchingVoice =
+      voices.find((voice) => voice.lang.toLowerCase().startsWith(ttsLang)) ||
+      voices.find((voice) => voice.lang.toLowerCase().includes('en'));
+    if (matchingVoice) utterance.voice = matchingVoice;
+
+    utterance.onstart = () => setPlayingId(displayId);
+    utterance.onend = () => setPlayingId(null);
+    utterance.onerror = () => setPlayingId(null);
+    window.speechSynthesis.speak(utterance);
+  };
+
+  // Audio priority: recorded on this device → bundled real recording → external
+  // human recording → (optional) AI speech, clearly a last resort.
+  const playAudio = (text, id, options = {}) => {
+    const { language = 'harari', nativeText, audioUrl } = options;
+    const key = makeVoiceKey(language, text);
+    const displayId = id || key;
+    const deviceRecording = recordedAudio[key];
+    const bundledRecording = resolveAssetUri(getBundledVoice(key));
+    const source = deviceRecording || bundledRecording || audioUrl;
+
+    if (source) {
+      setPlayingId(displayId);
+      playVoiceSource(source, {
+        onEnd: () => setPlayingId((current) => (current === displayId ? null : current)),
+        onError: () => {
+          setPlayingId((current) => (current === displayId ? null : current));
+          if (!deviceRecording && !bundledRecording) {
+            if (aiFallbackEnabled) {
+              playAiFallback(nativeText || text, language, displayId);
+            } else {
+              alert('This recording could not be played. Try another phrase or re-record it in the Voice Studio.');
+            }
+          }
+        },
+      });
+      return;
+    }
+
+    if (!aiFallbackEnabled) {
+      setPlayingId(null);
+      alert('No real voice recording for this phrase yet. Open the Voice Studio to record it.');
+      return;
+    }
+
+    playAiFallback(nativeText || text, language, displayId);
+  };
+
+  const pickRecorderMime = () => {
+    if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') {
+      return '';
+    }
+    const candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+    return candidates.find((type) => MediaRecorder.isTypeSupported(type)) || '';
+  };
+
+  const toggleRecord = async (entry) => {
+    const { key, language, text, english = '' } = entry || {};
+    if (!key) return;
+
+    if (Platform.OS !== 'web' || typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
+      alert('Recording works in the web app. Record there, then run `npm run import-voices` to bundle the audio.');
+      return;
+    }
+
+    if (recordingId === key && mediaRecorderRef.current) {
+      mediaRecorderRef.current.stop();
+      setRecordingId(null);
+      return;
+    }
+
+    // Only one take at a time: stop a different in-progress recording first.
+    if (mediaRecorderRef.current && recordingId && recordingId !== key) {
+      try {
+        mediaRecorderRef.current.stop();
+      } catch {
+        // Ignore a recorder that already stopped.
+      }
+      mediaRecorderRef.current = null;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mimeType = pickRecorderMime();
+      const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+      audioChunksRef.current = [];
+
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) audioChunksRef.current.push(event.data);
+      };
+
+      recorder.onstop = async () => {
+        const type = recorder.mimeType || mimeType || 'audio/webm';
+        const blob = new Blob(audioChunksRef.current, { type });
+        stream.getTracks().forEach((track) => track.stop());
+
+        try {
+          await saveRecording({ key, language, text, english, blob, mimeType: type });
+        } catch {
+          // The take still plays for this session even if persistence fails.
+        }
+
+        setRecordedAudio((prev) => {
+          const next = { ...prev };
+          if (next[key] && typeof URL !== 'undefined' && URL.revokeObjectURL) {
+            URL.revokeObjectURL(next[key]);
+          }
+          if (typeof URL !== 'undefined' && URL.createObjectURL) {
+            next[key] = URL.createObjectURL(blob);
+          }
+          return next;
+        });
+      };
+
+      mediaRecorderRef.current = recorder;
+      recorder.start();
+      setRecordingId(key);
+    } catch {
+      alert('Microphone permission is required to record a real voice.');
+    }
+  };
+
+  const deleteRecording = async (key) => {
+    if (!key || recordingId === key) return;
+    try {
+      await removeRecording(key);
+    } catch {
+      // Ignore and clear the in-memory take anyway.
+    }
+    setRecordedAudio((prev) => {
+      const next = { ...prev };
+      if (next[key] && typeof URL !== 'undefined' && URL.revokeObjectURL) {
+        URL.revokeObjectURL(next[key]);
+      }
+      delete next[key];
+      return next;
+    });
+  };
+
+  const downloadVoicePack = async () => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') {
+      alert('The voice pack download is available in the web app.');
+      return;
+    }
+
+    try {
+      const rows = await loadRecordings();
+      if (!rows.length) {
+        alert('Record at least one phrase before downloading a pack.');
+        return;
+      }
+      const pack = await buildVoicePack(rows);
+      const blob = new Blob([JSON.stringify(pack)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'harar-voice-pack.json';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    } catch {
+      alert('Could not build the voice pack. Please try again.');
+    }
+  };
+
+  const closeStudio = () => {
+    if (mediaRecorderRef.current) {
+      try {
+        mediaRecorderRef.current.stop();
+      } catch {
+        // Ignore a recorder that already stopped.
+      }
+      mediaRecorderRef.current = null;
+    }
+    setRecordingId(null);
+    setStudioOpen(false);
   };
 
   // 1. Basic Conversations (Expanded)
@@ -396,6 +734,12 @@ export default function LanguageScreen() {
     { harari: 'Enat', english: 'Today', category: 'Time' },
     { harari: 'Naga', english: 'Tomorrow', category: 'Time' },
     { harari: 'Tiya', english: 'Yesterday', category: 'Time' },
+    { harari: 'Gey', english: 'City (Harar)', category: 'Places' },
+    { harari: 'Gida', english: 'Gate', category: 'Places' },
+    { harari: 'Selam', english: 'Peace', category: 'Basics' },
+    { harari: 'Bunna', english: 'Coffee', category: 'Food & Drink' },
+    { harari: 'Shai', english: 'Tea', category: 'Food & Drink' },
+    { harari: 'Marhaban', english: 'Welcome', category: 'Basics' },
   ];
 
   const sections = [
@@ -406,6 +750,146 @@ export default function LanguageScreen() {
     { id: 'dictionary', title: 'Dictionary', icon: '📕' },
   ];
 
+  // Every phrase that can have a real human recording, deduplicated by text.
+  const voiceCatalog = (() => {
+    const catalog = new Map();
+    const add = (text, english, group) => {
+      if (!text) return;
+      const key = makeVoiceKey(selectedLanguage, text);
+      if (!catalog.has(key)) {
+        catalog.set(key, { key, language: selectedLanguage, text, english: english || '', group: group || '' });
+      }
+    };
+
+    if (selectedLanguage === 'harari') {
+      conversations.forEach((conv) => conv.dialogues.forEach((d) => add(d.harari, d.english, conv.title)));
+      grammarSections.forEach((grammar) => grammar.examples.forEach((e) => add(e.harari, e.english, grammar.title)));
+      culturalWords.forEach((category) => category.words.forEach((w) => add(w.harari, w.english, category.category)));
+      practiceScenarios.forEach((scenario) => scenario.conversation.forEach((line) => add(line.harari, line.english, scenario.title)));
+      dictionary.forEach((word) => add(word.harari, word.english, 'Dictionary'));
+    } else {
+      (otherLanguagesData[selectedLanguage] || []).forEach((group) =>
+        group.phrases.forEach((phrase) => add(phrase.word, phrase.english, group.category))
+      );
+    }
+
+    return Array.from(catalog.values());
+  })();
+
+  const hasRealVoice = (key) => Boolean(recordedAudio[key] || getBundledVoice(key));
+  const recordedCount = voiceCatalog.filter((entry) => hasRealVoice(entry.key)).length;
+  const activeLanguageLabel = LANGUAGES.find((lang) => lang.id === selectedLanguage)?.label || '';
+
+  const renderVoiceStudio = () => {
+    const query = studioQuery.trim().toLowerCase();
+    const entries = voiceCatalog.filter(
+      (entry) =>
+        !query ||
+        entry.text.toLowerCase().includes(query) ||
+        entry.english.toLowerCase().includes(query) ||
+        entry.group.toLowerCase().includes(query)
+    );
+    const progress = voiceCatalog.length ? Math.round((recordedCount / voiceCatalog.length) * 100) : 0;
+
+    return (
+      <Modal visible={studioOpen} transparent animationType="fade" onRequestClose={closeStudio}>
+        <View style={styles.studioOverlay}>
+          <View style={styles.studioPanel}>
+            <View style={styles.studioHeader}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.studioEyebrow}>REAL VOICE STUDIO</Text>
+                <Text style={styles.studioTitle}>{activeLanguageLabel}</Text>
+              </View>
+              <TouchableOpacity style={styles.studioClose} onPress={closeStudio}>
+                <Text style={styles.studioCloseText}>✕</Text>
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.studioProgressRow}>
+              <View style={styles.studioProgressTrack}>
+                <View style={[styles.studioProgressFill, { width: `${progress}%` }]} />
+              </View>
+              <Text style={styles.studioProgressText}>{recordedCount} / {voiceCatalog.length} recorded</Text>
+            </View>
+
+            <Text style={styles.studioHint}>
+              Record each phrase with a native speaker. Takes are saved on this device and can be downloaded as a pack,
+              then bundled into the app with <Text style={styles.studioMono}>npm run import-voices</Text>.
+            </Text>
+
+            <View style={styles.studioToolbar}>
+              <TextInput
+                style={styles.studioSearch}
+                placeholder="Search phrases..."
+                placeholderTextColor="#9E8B7B"
+                value={studioQuery}
+                onChangeText={setStudioQuery}
+              />
+              <TouchableOpacity style={styles.studioExportBtn} onPress={downloadVoicePack}>
+                <Text style={styles.studioExportText}>⬇ DOWNLOAD PACK</Text>
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.studioAiRow}>
+              <Text style={styles.studioAiLabel}>Use AI voice only when a phrase has no recording</Text>
+              <Switch
+                value={aiFallbackEnabled}
+                onValueChange={setAiFallbackEnabled}
+                trackColor={{ false: '#C7BCB4', true: '#B27456' }}
+                thumbColor="#FAF7F4"
+              />
+            </View>
+
+            <ScrollView style={styles.studioList} contentContainerStyle={styles.studioListContent}>
+              {entries.map((entry) => {
+                const deviceTake = Boolean(recordedAudio[entry.key]);
+                const hasTake = hasRealVoice(entry.key);
+                const isRecording = recordingId === entry.key;
+                return (
+                  <View key={entry.key} style={styles.studioRow}>
+                    <View style={styles.studioRowText}>
+                      <Text style={styles.studioPhrase}>{entry.text}</Text>
+                      <Text style={styles.studioEnglish}>{entry.english}</Text>
+                      <Text style={styles.studioMeta}>
+                        {entry.group} · {deviceTake ? 'REAL VOICE ✓' : hasTake ? 'BUNDLED VOICE ✓' : 'NO RECORDING'}
+                      </Text>
+                    </View>
+
+                    {hasTake && (
+                      <TouchableOpacity
+                        style={styles.studioIconBtn}
+                        onPress={() => playAudio(entry.text, entry.key, { language: entry.language })}
+                      >
+                        <Text style={styles.studioIconText}>🔊</Text>
+                      </TouchableOpacity>
+                    )}
+
+                    <TouchableOpacity
+                      style={[styles.studioRecordBtn, isRecording && styles.studioRecordBtnActive]}
+                      onPress={() => toggleRecord(entry)}
+                    >
+                      <Text style={styles.studioRecordText}>
+                        {isRecording ? '■ STOP' : hasTake ? '↺ REDO' : '● REC'}
+                      </Text>
+                    </TouchableOpacity>
+
+                    {deviceTake && (
+                      <TouchableOpacity style={styles.studioDeleteBtn} onPress={() => deleteRecording(entry.key)}>
+                        <Text style={styles.studioDeleteText}>🗑</Text>
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                );
+              })}
+
+              {entries.length === 0 && <Text style={styles.noResults}>No phrases found</Text>}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
+    );
+  };
+
   const renderConversations = () => (
     <ScrollView>
       {conversations.map((conv) => (
@@ -414,29 +898,51 @@ export default function LanguageScreen() {
             <Text style={styles.sectionIcon}>{conv.icon}</Text>
             <Text style={styles.sectionTitle}>{conv.title}</Text>
           </View>
-          {conv.dialogues.map((dialogue, index) => (
+          {conv.dialogues.map((dialogue, index) => {
+            const phraseId = makeVoiceKey('harari', dialogue.harari);
+            return (
             <View key={index} style={styles.dialogueItem}>
               <View style={styles.dialogueRow}>
                 <TouchableOpacity
                   style={styles.audioButton}
-                  onPress={() => playAudio(dialogue.harari, `conv-${index}`)}
-                  disabled={playingId === `conv-${index}`}
+                  onPress={() => playAudio(dialogue.harari, phraseId, { language: 'harari' })}
+                  disabled={playingId === phraseId}
                 >
                   <Text style={styles.audioIcon}>
-                    {playingId === `conv-${index}` ? '🔊' : '🔈'}
+                    {playingId === phraseId ? '🔊' : '🔈'}
                   </Text>
                 </TouchableOpacity>
                 <View style={styles.dialogueTextContainer}>
-                  <Text style={styles.harariText}>{dialogue.harari}</Text>
+                  <View style={styles.phraseTitleRow}>
+                    <Text style={styles.harariText}>{dialogue.harari}</Text>
+                    {hasRealVoice(phraseId) && <Text style={styles.realBadge}>REAL</Text>}
+                  </View>
                   <Text style={styles.pronunciation}>/{dialogue.pronunciation}/</Text>
                   {dialogue.context && (
                     <Text style={styles.proverbContext}>💡 {dialogue.context}</Text>
                   )}
                 </View>
+                {Platform.OS === 'web' && (
+                  <TouchableOpacity
+                    style={[styles.recordBtn, recordingId === phraseId && styles.recordBtnActive]}
+                    onPress={() =>
+                      toggleRecord({
+                        key: phraseId,
+                        language: 'harari',
+                        text: dialogue.harari,
+                        english: dialogue.english,
+                      })
+                    }
+                  >
+                    <Text style={styles.recordBtnText}>
+                      {recordingId === phraseId ? '⏹ STOP' : hasRealVoice(phraseId) ? '✓ RECORDED' : '🎙️ RECORD'}
+                    </Text>
+                  </TouchableOpacity>
+                )}
               </View>
               <Text style={styles.englishText}>{dialogue.english}</Text>
             </View>
-          ))}
+          );})}
 
         </View>
       ))}
@@ -455,27 +961,30 @@ export default function LanguageScreen() {
             <Text style={styles.ruleLabel}>📝 Rule:</Text>
             <Text style={styles.ruleText}>{grammar.rule}</Text>
           </View>
-          {grammar.examples.map((example, index) => (
+          {grammar.examples.map((example, index) => {
+            const phraseId = makeVoiceKey('harari', example.harari);
+            return (
             <View key={index} style={styles.exampleRow}>
               <View style={styles.exampleLeft}>
                 <View style={styles.audioExampleRow}>
                   <TouchableOpacity
                     style={styles.smallAudioButton}
-                    onPress={() => playAudio(example.harari, `gram-${grammar.id}-${index}`)}
-                    disabled={playingId === `gram-${grammar.id}-${index}`}
+                    onPress={() => playAudio(example.harari, phraseId, { language: 'harari' })}
+                    disabled={playingId === phraseId}
                   >
                     <Text style={styles.smallAudioIcon}>
-                      {playingId === `gram-${grammar.id}-${index}` ? '🔊' : '🔈'}
+                      {playingId === phraseId ? '🔊' : '🔈'}
                     </Text>
                   </TouchableOpacity>
                   <Text style={styles.harariText}>{example.harari}</Text>
+                  {hasRealVoice(phraseId) && <Text style={styles.realBadge}>REAL</Text>}
                 </View>
                 <Text style={styles.typeLabel}>{example.type}</Text>
               </View>
               <Text style={styles.arrow}>→</Text>
               <Text style={styles.englishText}>{example.english}</Text>
             </View>
-          ))}
+          );})}
         </View>
       ))}
     </ScrollView>
@@ -489,16 +998,19 @@ export default function LanguageScreen() {
             <Text style={styles.sectionIcon}>{category.icon}</Text>
             <Text style={styles.sectionTitle}>{category.category}</Text>
           </View>
-          {category.words.map((word, index) => (
+          {category.words.map((word, index) => {
+            const phraseId = makeVoiceKey('harari', word.harari);
+            return (
             <View key={index} style={styles.wordItem}>
               <TouchableOpacity
                 style={styles.wordRow}
-                onPress={() => playAudio(word.harari, `cult-${category.id}-${index}`)}
-                disabled={playingId === `cult-${category.id}-${index}`}
+                onPress={() => playAudio(word.harari, phraseId, { language: 'harari' })}
+                disabled={playingId === phraseId}
               >
                 <View style={styles.culturalWordLeft}>
                   <Text style={styles.harariText}>{word.harari}</Text>
-                  {playingId === `cult-${category.id}-${index}` && (
+                  {hasRealVoice(phraseId) && <Text style={styles.realBadge}>REAL</Text>}
+                  {playingId === phraseId && (
                     <Text style={styles.playingIndicator}>🔊 Playing</Text>
                   )}
                 </View>
@@ -506,7 +1018,7 @@ export default function LanguageScreen() {
               </TouchableOpacity>
               <Text style={styles.context}>💡 {word.context}</Text>
             </View>
-          ))}
+          );})}
         </View>
       ))}
     </ScrollView>
@@ -515,10 +1027,15 @@ export default function LanguageScreen() {
   const [selectedScenario, setSelectedScenario] = useState(null);
   const [quizAnswer, setQuizAnswer] = useState(null);
   const [showResult, setShowResult] = useState(false);
+  const [score, setScore] = useState({ correct: 0, total: 0 });
 
   const handleQuizAnswer = (answerIndex) => {
     setQuizAnswer(answerIndex);
     setShowResult(true);
+    setScore((prev) => ({
+      correct: prev.correct + (answerIndex === selectedScenario.quiz.correct ? 1 : 0),
+      total: prev.total + 1,
+    }));
   };
 
   const resetQuiz = () => {
@@ -529,6 +1046,12 @@ export default function LanguageScreen() {
 
   const renderPractice = () => (
     <ScrollView>
+      <View style={styles.scoreBar}>
+        <Text style={styles.scoreLabel}>PRACTICE PROGRESS</Text>
+        <Text style={styles.scoreValue}>
+          Score: {score.correct} / {score.total} answered
+        </Text>
+      </View>
       {!selectedScenario ? (
         practiceScenarios.map((scenario) => (
           <TouchableOpacity
@@ -536,7 +1059,8 @@ export default function LanguageScreen() {
             style={styles.practiceCard}
             onPress={() => {
               setSelectedScenario(scenario);
-              resetQuiz();
+              setQuizAnswer(null);
+              setShowResult(false);
             }}
           >
             <View style={styles.practiceHeader}>
@@ -548,6 +1072,9 @@ export default function LanguageScreen() {
         ))
       ) : (
         <View style={styles.scenarioDetail}>
+          <TouchableOpacity style={styles.backButton} onPress={resetQuiz}>
+            <Text style={styles.backButtonText}>← Back to Scenarios</Text>
+          </TouchableOpacity>
           <View style={styles.scenarioHeader}>
             <Text style={styles.scenarioIcon}>{selectedScenario.icon}</Text>
             <Text style={styles.scenarioTitle}>{selectedScenario.title}</Text>
@@ -618,26 +1145,30 @@ export default function LanguageScreen() {
     );
 
     return (
-      <View>
+      <View style={{ flex: 1 }}>
         <View style={styles.searchBox}>
           <TextInput
             style={styles.searchInput}
             placeholder="Search dictionary..."
+            placeholderTextColor="#9E8B7B"
             value={searchTerm}
             onChangeText={setSearchTerm}
           />
         </View>
         <ScrollView>
-          {filtered.map((word, index) => (
+          {filtered.map((word, index) => {
+            const phraseId = makeVoiceKey('harari', word.harari);
+            return (
             <View key={index} style={styles.dictItem}>
               <TouchableOpacity
                 style={styles.dictRow}
-                onPress={() => playAudio(word.harari, `dict-${index}`)}
-                disabled={playingId === `dict-${index}`}
+                onPress={() => playAudio(word.harari, phraseId, { language: 'harari' })}
+                disabled={playingId === phraseId}
               >
                 <View style={styles.dictLeft}>
                   <Text style={styles.harariTextLarge}>{word.harari}</Text>
-                  {playingId === `dict-${index}` && (
+                  {hasRealVoice(phraseId) && <Text style={styles.realBadge}>REAL</Text>}
+                  {playingId === phraseId && (
                     <Text style={styles.dictPlaying}>🔊</Text>
                   )}
                 </View>
@@ -648,7 +1179,7 @@ export default function LanguageScreen() {
                 <Text style={styles.categoryBadgeText}>{word.category}</Text>
               </View>
             </View>
-          ))}
+          );})}
 
           {filtered.length === 0 && (
             <Text style={styles.noResults}>No words found</Text>
@@ -659,133 +1190,407 @@ export default function LanguageScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Learn Harari</Text>
-        <Text style={styles.headerSubtitle}>Language & Culture Guide</Text>
-      </View>
+    <ScrollView style={styles.container}>
+      <EditorialHero
+        headlineSans="SPEAK THE VOICE OF"
+        headlineSerif="GEY SINAN"
+        lead="Learn greetings, grammar, proverbs, cultural vocabulary, and interactive Harari conversations with audio pronunciation."
+        badgeTop="GEY"
+        badgeBottom="SINAN"
+        backImage="https://cloudfront-eu-central-1.images.arcpublishing.com/thenational/AWKLZFXLBGFWO3DGPHGPJQ544U.jpg"
+        frontImage="https://aemeromedia.com/storage/2024/05/Harari-Culture.jpg"
+        edgeImage="https://aemeromedia.com/storage/2024/05/8225043655_c4714d409b_b-1200x900.jpg"
+        backIcon="💬"
+        frontIcon="📚"
+      />
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.sectionsNav}>
-        {sections.map((section) => (
+      <View style={styles.phraseOfDayBand}>
+        <View style={styles.phraseOfDayInner}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.phraseOfDayEyebrow}>PHRASE OF THE DAY</Text>
+            <Text style={[styles.phraseOfDayText, { fontFamily: serifFont }]}>
+              “Bunna selam yibel” — Coffee brings peace
+            </Text>
+          </View>
           <TouchableOpacity
-            key={section.id}
-            style={[
-              styles.sectionTab,
-              selectedSection === section.id && styles.sectionTabActive
-            ]}
-            onPress={() => setSelectedSection(section.id)}
+            style={styles.phraseOfDayBtn}
+            onPress={() => playAudio('Bunna selam yibel', makeVoiceKey('harari', 'Bunna selam yibel'), { language: 'harari' })}
           >
-            <Text style={styles.sectionTabIcon}>{section.icon}</Text>
-            <Text style={[
-              styles.sectionTabText,
-              selectedSection === section.id && styles.sectionTabTextActive
-            ]}>
-              {section.title}
+            <Text style={styles.phraseOfDayBtnText}>
+              {playingId === makeVoiceKey('harari', 'Bunna selam yibel') ? 'PLAYING…' : 'LISTEN'}
             </Text>
           </TouchableOpacity>
-        ))}
-      </ScrollView>
-
-      <View style={styles.content}>
-        {selectedSection === 'conversations' && renderConversations()}
-        {selectedSection === 'grammar' && renderGrammar()}
-        {selectedSection === 'cultural' && renderCultural()}
-        {selectedSection === 'practice' && renderPractice()}
-        {selectedSection === 'dictionary' && renderDictionary()}
+        </View>
       </View>
-    </View>
+
+      <View style={styles.languageSwitcherBand}>
+        <View style={styles.languageSwitcherInner}>
+          <Text style={styles.languageSwitcherLabel}>CHOOSE LANGUAGE</Text>
+          <View style={styles.languagePillsRow}>
+            {LANGUAGES.map((lang) => {
+              const active = selectedLanguage === lang.id;
+              return (
+                <TouchableOpacity
+                  key={lang.id}
+                  style={[styles.langPill, active && styles.langPillActive]}
+                  onPress={() => setSelectedLanguage(lang.id)}
+                >
+                  <Text style={[styles.langPillText, active && styles.langPillTextActive]}>
+                    {lang.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+          <Text style={styles.languageSubtitle}>
+            {LANGUAGES.find((l) => l.id === selectedLanguage)?.subtitle}
+          </Text>
+        </View>
+      </View>
+
+      <View style={styles.voiceBand}>
+        <View style={styles.voiceBandInner}>
+          <View style={styles.voiceBandCopy}>
+            <Text style={styles.voiceBandEyebrow}>REAL HUMAN VOICE-OVER</Text>
+            <Text style={styles.voiceBandText}>
+              {recordedCount === 0
+                ? `No ${activeLanguageLabel.toLowerCase()} phrases recorded yet. Record with a native speaker to replace the AI voice.`
+                : `${recordedCount} of ${voiceCatalog.length} ${activeLanguageLabel.toLowerCase()} phrases now use a real human voice.`}
+            </Text>
+          </View>
+          <TouchableOpacity style={styles.voiceBandBtn} onPress={() => setStudioOpen(true)}>
+            <Text style={styles.voiceBandBtnText}>🎙️ OPEN VOICE STUDIO</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {selectedLanguage === 'harari' ? (
+        <>
+          <View style={styles.bandStone}>
+            <View style={styles.sectionsNav}>
+              {sections.map((section) => (
+                <TouchableOpacity
+                  key={section.id}
+                  style={[
+                    styles.sectionTab,
+                    selectedSection === section.id && styles.sectionTabActive
+                  ]}
+                  onPress={() => setSelectedSection(section.id)}
+                >
+                  <Text style={[
+                    styles.sectionTabText,
+                    selectedSection === section.id && styles.sectionTabTextActive
+                  ]}>
+                    {section.title.toUpperCase()}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+
+          <View style={styles.bandCream}>
+            <View style={styles.content}>
+              {selectedSection === 'conversations' && renderConversations()}
+              {selectedSection === 'grammar' && renderGrammar()}
+              {selectedSection === 'cultural' && renderCultural()}
+              {selectedSection === 'practice' && renderPractice()}
+              {selectedSection === 'dictionary' && renderDictionary()}
+            </View>
+          </View>
+        </>
+      ) : (
+        <View style={styles.bandCream}>
+          <View style={styles.content}>
+            {(otherLanguagesData[selectedLanguage] || []).map((group) => (
+              <View key={group.category} style={styles.sectionCard}>
+                <Text style={[styles.sectionTitle, { fontFamily: serifFont, marginBottom: 14 }]}>
+                  {group.category}
+                </Text>
+                {group.phrases.map((phrase, idx) => {
+                  const phraseId = makeVoiceKey(selectedLanguage, phrase.word);
+                  return (
+                  <View key={idx} style={styles.dialogueItem}>
+                    <View style={styles.dialogueRow}>
+                      <TouchableOpacity
+                        style={styles.audioButton}
+                        onPress={() =>
+                          playAudio(phrase.word, phraseId, {
+                            language: selectedLanguage,
+                            nativeText: phrase.nativeText,
+                            audioUrl: phrase.audioUrl,
+                          })
+                        }
+                      >
+                        <Text style={styles.audioIcon}>
+                          {playingId === phraseId ? '🔊' : '🔈'}
+                        </Text>
+                      </TouchableOpacity>
+                      <View style={styles.dialogueTextContainer}>
+                        <View style={styles.phraseTitleRow}>
+                          <Text style={styles.harariText}>{phrase.word}</Text>
+                          {hasRealVoice(phraseId) && <Text style={styles.realBadge}>REAL</Text>}
+                        </View>
+                        <Text style={styles.pronunciation}>{phrase.pronunciation}</Text>
+                      </View>
+                      {Platform.OS === 'web' && (
+                        <TouchableOpacity
+                          style={[styles.recordBtn, recordingId === phraseId && styles.recordBtnActive]}
+                          onPress={() =>
+                            toggleRecord({
+                              key: phraseId,
+                              language: selectedLanguage,
+                              text: phrase.word,
+                              english: phrase.english,
+                            })
+                          }
+                        >
+                          <Text style={styles.recordBtnText}>
+                            {recordingId === phraseId ? '⏹ STOP' : hasRealVoice(phraseId) ? '✓ RECORDED' : '🎙️ RECORD'}
+                          </Text>
+                        </TouchableOpacity>
+                      )}
+                    </View>
+                    <Text style={styles.englishText}>{phrase.english}</Text>
+                  </View>
+                );})}
+              </View>
+            ))}
+          </View>
+        </View>
+      )}
+
+      <View style={styles.bandEspresso}>
+        <View style={styles.bandInner}>
+          <Text style={styles.eyebrowGold}>GEY SINAN</Text>
+          <Text style={[styles.espressoTitle, { fontFamily: serifFont }]}>
+            Preserving the Harari Language
+          </Text>
+          <Text style={styles.espressoText}>
+            Harari (Gey Sinan) is an Ethio-Semitic language spoken within the walled city of Harar and by the global Harari diaspora.
+          </Text>
+        </View>
+      </View>
+
+      {renderVoiceStudio()}
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#14100E',
+    backgroundColor: '#FAF7F4',
   },
-  header: {
-    backgroundColor: '#5C3422',
-    padding: 25,
-    alignItems: 'center',
+  bandStone: {
+    backgroundColor: '#D6CCC3',
+    paddingVertical: 18,
+    paddingHorizontal: 20,
   },
-  headerTitle: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#fff',
+  languageSwitcherBand: {
+    backgroundColor: '#FAF7F4',
+    borderBottomWidth: 1,
+    borderBottomColor: '#E2D8CE',
+    paddingVertical: 20,
+    paddingHorizontal: 24,
+  },
+  languageSwitcherInner: {
+    maxWidth: 1180,
+    width: '100%',
+    alignSelf: 'center',
+  },
+  languageSwitcherLabel: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: '#B27456',
+    letterSpacing: 1.6,
+    marginBottom: 10,
+  },
+  languagePillsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
     marginBottom: 8,
   },
-  headerSubtitle: {
-    fontSize: 16,
-    color: '#D2B48C',
-    textAlign: 'center',
+  langPill: {
+    paddingHorizontal: 16,
+    paddingVertical: 9,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: '#C7BCB4',
+    backgroundColor: '#FFFFFF',
   },
-  sectionsNav: {
-    maxHeight: 70,
-    paddingHorizontal: 10,
-    paddingVertical: 10,
+  langPillActive: {
+    backgroundColor: '#B27456',
+    borderColor: '#B27456',
   },
-  sectionTab: {
+  langPillText: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: '#1C1917',
+    letterSpacing: 0.8,
+  },
+  langPillTextActive: {
+    color: '#FFFFFF',
+  },
+  languageSubtitle: {
+    fontSize: 13,
+    color: '#6E645D',
+    fontStyle: 'italic',
+  },
+  phraseOfDayBand: {
+    backgroundColor: '#EFE8E0',
+    borderBottomWidth: 1,
+    borderBottomColor: '#D6CCC3',
+    paddingVertical: 18,
+    paddingHorizontal: 24,
+  },
+  phraseOfDayInner: {
+    maxWidth: 1180,
+    width: '100%',
+    alignSelf: 'center',
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#241C18',
+    justifyContent: 'space-between',
+    gap: 16,
+  },
+  phraseOfDayEyebrow: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: '#B27456',
+    letterSpacing: 1.5,
+    marginBottom: 4,
+  },
+  phraseOfDayText: {
+    fontSize: 18,
+    color: '#1C1917',
+  },
+  phraseOfDayBtn: {
+    backgroundColor: '#1C1917',
     paddingHorizontal: 18,
+    paddingVertical: 9,
+    borderRadius: 999,
+  },
+  phraseOfDayBtnText: {
+    color: '#FAF7F4',
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 1,
+  },
+  scoreBar: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: '#EFE8E0',
+    paddingHorizontal: 16,
     paddingVertical: 12,
-    borderRadius: 25,
-    marginHorizontal: 6,
-    borderWidth: 2,
-    borderColor: '#B5652D',
+    marginBottom: 14,
+    borderLeftWidth: 3,
+    borderLeftColor: '#B27456',
+  },
+  scoreLabel: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: '#B27456',
+    letterSpacing: 1.4,
+  },
+  scoreValue: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#1C1917',
+  },
+  bandCream: {
+    backgroundColor: '#FAF7F4',
+    paddingVertical: 36,
+    paddingHorizontal: 20,
+  },
+  bandEspresso: {
+    backgroundColor: '#1C1917',
+    paddingVertical: 52,
+    paddingHorizontal: 28,
+  },
+  bandInner: {
+    width: '100%',
+    maxWidth: 1180,
+    alignSelf: 'center',
+  },
+  eyebrowGold: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: '#F0C27B',
+    letterSpacing: 1.8,
+    marginBottom: 10,
+  },
+  espressoTitle: {
+    fontSize: 28,
+    color: '#FAF7F4',
+    marginBottom: 12,
+  },
+  espressoText: {
+    fontSize: 16,
+    color: '#D6CCC3',
+    lineHeight: 26,
+    maxWidth: 760,
+  },
+  sectionsNav: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    maxWidth: 1180,
+    width: '100%',
+    alignSelf: 'center',
+    gap: 10,
+  },
+  sectionTab: {
+    paddingHorizontal: 18,
+    paddingVertical: 9,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: '#A89B92',
   },
   sectionTabActive: {
-    backgroundColor: '#B5652D',
-  },
-  sectionTabIcon: {
-    fontSize: 18,
-    marginRight: 6,
+    backgroundColor: '#1C1917',
+    borderColor: '#1C1917',
   },
   sectionTabText: {
-    fontSize: 13,
-    color: '#F0C27B',
-    fontWeight: 'bold',
+    fontSize: 11,
+    color: '#1C1917',
+    fontWeight: '700',
+    letterSpacing: 1,
   },
   sectionTabTextActive: {
-    color: '#fff',
+    color: '#FAF7F4',
   },
   content: {
     flex: 1,
-    padding: 15,
+    width: '100%',
+    maxWidth: 1040,
+    alignSelf: 'center',
   },
   sectionCard: {
-    backgroundColor: '#241C18',
-    borderRadius: 12,
-    padding: 18,
-    marginBottom: 15,
-    elevation: 3,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
+    borderTopWidth: 1,
+    borderTopColor: '#D6CCC3',
+    paddingVertical: 24,
+    marginBottom: 12,
   },
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 15,
-    paddingBottom: 10,
-    borderBottomWidth: 2,
-    borderBottomColor: '#B5652D',
+    marginBottom: 18,
   },
   sectionIcon: {
-    fontSize: 32,
+    fontSize: 24,
     marginRight: 12,
   },
   sectionTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#F0C27B',
+    fontSize: 22,
+    fontWeight: '700',
+    color: '#1C1917',
   },
   dialogueItem: {
-    marginBottom: 15,
-    paddingBottom: 15,
+    marginBottom: 14,
+    paddingBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#333333',
+    borderBottomColor: '#E6DFD8',
   },
   dialogueRow: {
     flexDirection: 'row',
@@ -793,39 +1598,57 @@ const styles = StyleSheet.create({
     marginBottom: 5,
   },
   audioButton: {
-    backgroundColor: '#B5652D',
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    backgroundColor: '#B27456',
+    width: 34,
+    height: 34,
+    borderRadius: 17,
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 10,
+    marginRight: 12,
   },
   audioIcon: {
-    fontSize: 20,
-    color: '#fff',
+    fontSize: 16,
+    color: '#FFFFFF',
   },
   dialogueTextContainer: {
     flex: 1,
   },
+  recordBtn: {
+    borderWidth: 1,
+    borderColor: '#C7BCB4',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+    marginLeft: 8,
+  },
+  recordBtnActive: {
+    backgroundColor: '#C62828',
+    borderColor: '#C62828',
+  },
+  recordBtnText: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#1C1917',
+    letterSpacing: 0.6,
+  },
   proverbContext: {
     fontSize: 13,
-    color: '#B8A594',
+    color: '#6E645D',
     fontStyle: 'italic',
     marginTop: 4,
   },
   smallAudioButton: {
-    backgroundColor: '#B5652D',
-    width: 30,
-    height: 30,
-    borderRadius: 15,
+    backgroundColor: '#B27456',
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 8,
   },
   smallAudioIcon: {
-    fontSize: 16,
-    color: '#fff',
+    fontSize: 13,
+    color: '#FFFFFF',
   },
   audioExampleRow: {
     flexDirection: 'row',
@@ -834,312 +1657,572 @@ const styles = StyleSheet.create({
   },
   harariText: {
     fontSize: 18,
-    fontWeight: 'bold',
-    color: '#D2B48C',
+    fontWeight: '700',
+    color: '#1C1917',
     flex: 1,
   },
   harariTextLarge: {
-    fontSize: 22,
-    fontWeight: 'bold',
-    color: '#D2B48C',
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#1C1917',
   },
   pronunciation: {
-    fontSize: 14,
-    color: '#999',
+    fontSize: 13,
+    color: '#786D65',
     fontStyle: 'italic',
   },
   englishText: {
-    fontSize: 16,
-    color: '#333',
+    fontSize: 15,
+    color: '#4A423C',
     marginTop: 4,
   },
   englishTextSmall: {
     fontSize: 13,
-    color: '#666',
+    color: '#4A423C',
     marginTop: 3,
   },
   grammarRule: {
-    backgroundColor: '#5C3422',
-    padding: 12,
-    borderRadius: 8,
-    marginBottom: 12,
-    borderLeftWidth: 4,
-    borderLeftColor: '#B5652D',
+    backgroundColor: '#EFE8E0',
+    padding: 16,
+    marginBottom: 16,
+    borderLeftWidth: 3,
+    borderLeftColor: '#B27456',
   },
   ruleLabel: {
-    fontSize: 14,
-    fontWeight: 'bold',
-    color: '#B5652D',
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#B27456',
+    letterSpacing: 1,
     marginBottom: 4,
   },
   ruleText: {
     fontSize: 14,
-    color: '#555',
-    lineHeight: 20,
+    color: '#1C1917',
+    lineHeight: 21,
   },
   exampleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 10,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    backgroundColor: '#5C3422',
-    borderRadius: 8,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#E6DFD8',
   },
   exampleLeft: {
     flex: 1,
   },
   arrow: {
-    fontSize: 20,
-    color: '#B5652D',
+    fontSize: 18,
+    color: '#B27456',
     marginHorizontal: 10,
   },
   typeLabel: {
     fontSize: 12,
-    color: '#999',
+    color: '#786D65',
     marginTop: 3,
   },
   wordItem: {
-    marginBottom: 15,
-    paddingBottom: 15,
+    marginBottom: 14,
+    paddingBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#333333',
+    borderBottomColor: '#E6DFD8',
   },
   wordRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 5,
-    paddingVertical: 8,
+    marginBottom: 4,
+    paddingVertical: 6,
   },
   culturalWordLeft: {
     flex: 1,
   },
   playingIndicator: {
     fontSize: 12,
-    color: '#B5652D',
+    color: '#B27456',
     marginTop: 3,
     fontStyle: 'italic',
   },
   context: {
     fontSize: 13,
-    color: '#666',
+    color: '#6E645D',
     fontStyle: 'italic',
   },
-
   practiceCard: {
-    backgroundColor: '#241C18',
-    borderRadius: 12,
-    padding: 20,
-    marginBottom: 15,
-    elevation: 3,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
+    borderTopWidth: 1,
+    borderTopColor: '#D6CCC3',
+    paddingVertical: 22,
   },
   practiceHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 10,
+    marginBottom: 6,
   },
   practiceIcon: {
-    fontSize: 32,
+    fontSize: 26,
     marginRight: 12,
   },
   practiceTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#B5652D',
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#1C1917',
   },
   practiceHint: {
-    fontSize: 14,
-    color: '#999',
-    fontStyle: 'italic',
+    fontSize: 13,
+    color: '#B27456',
+    fontWeight: '700',
+    textDecorationLine: 'underline',
   },
   scenarioDetail: {
-    backgroundColor: '#241C18',
-    borderRadius: 12,
-    padding: 20,
+    borderTopWidth: 1,
+    borderTopColor: '#D6CCC3',
+    paddingTop: 20,
+  },
+  backButton: {
+    alignSelf: 'flex-start',
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    backgroundColor: '#EFE8E0',
+    marginBottom: 16,
+  },
+  backButtonText: {
+    color: '#1C1917',
+    fontSize: 13,
+    fontWeight: '700',
   },
   scenarioHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 20,
-    paddingBottom: 15,
-    borderBottomWidth: 2,
-    borderBottomColor: '#B5652D',
+    marginBottom: 18,
+    paddingBottom: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: '#D6CCC3',
   },
   scenarioIcon: {
-    fontSize: 36,
+    fontSize: 30,
     marginRight: 12,
   },
   scenarioTitle: {
     fontSize: 22,
-    fontWeight: 'bold',
-    color: '#B5652D',
+    fontWeight: '700',
+    color: '#1C1917',
   },
   conversationBox: {
     marginBottom: 20,
   },
   conversationLine: {
-    padding: 12,
-    borderRadius: 8,
+    padding: 14,
     marginBottom: 10,
   },
   speakerA: {
-    backgroundColor: '#5C3422',
-    borderLeftWidth: 4,
-    borderLeftColor: '#B5652D',
+    backgroundColor: '#EFE8E0',
+    borderLeftWidth: 3,
+    borderLeftColor: '#B27456',
   },
   speakerB: {
-    backgroundColor: '#5C3422',
-    borderLeftWidth: 4,
-    borderLeftColor: '#D2B48C',
+    backgroundColor: '#FFFFFF',
+    borderLeftWidth: 3,
+    borderLeftColor: '#1C1917',
   },
   speakerLabel: {
-    fontSize: 12,
-    fontWeight: 'bold',
-    color: '#666',
+    fontSize: 11,
+    fontWeight: '800',
+    color: '#B27456',
+    letterSpacing: 1,
     marginBottom: 4,
   },
   quizSection: {
     marginTop: 10,
-    paddingTop: 15,
-    borderTopWidth: 2,
-    borderTopColor: '#B5652D',
+    paddingTop: 18,
+    borderTopWidth: 1,
+    borderTopColor: '#D6CCC3',
   },
   quizTitle: {
     fontSize: 18,
-    fontWeight: 'bold',
-    color: '#B5652D',
-    marginBottom: 12,
+    fontWeight: '700',
+    color: '#1C1917',
+    marginBottom: 10,
   },
   quizQuestion: {
     fontSize: 16,
-    color: '#333',
-    marginBottom: 15,
+    color: '#4A423C',
+    marginBottom: 14,
     lineHeight: 22,
   },
   quizOption: {
-    backgroundColor: '#5C3422',
-    padding: 12,
-    borderRadius: 8,
+    backgroundColor: '#FFFFFF',
+    padding: 14,
     marginBottom: 8,
-    borderWidth: 2,
-    borderColor: '#ddd',
+    borderWidth: 1,
+    borderColor: '#D6CCC3',
   },
   quizOptionText: {
     fontSize: 15,
-    color: '#333',
+    color: '#1C1917',
+    fontWeight: '600',
   },
   correctAnswer: {
-    backgroundColor: '#5C3422',
-    borderColor: '#B5652D',
+    backgroundColor: '#E6F4EA',
+    borderColor: '#2E7D32',
   },
   wrongAnswer: {
-    backgroundColor: '#4A2C2A',
-    borderColor: '#B5652D',
+    backgroundColor: '#FCE8E6',
+    borderColor: '#C62828',
   },
   resultBox: {
     marginTop: 15,
-    padding: 15,
-    backgroundColor: '#5C3422',
-    borderRadius: 8,
+    padding: 18,
+    backgroundColor: '#EFE8E0',
     alignItems: 'center',
   },
   resultText: {
     fontSize: 18,
-    fontWeight: 'bold',
-    marginBottom: 12,
+    fontWeight: '700',
+    marginBottom: 10,
   },
   correctText: {
-    color: '#D2B48C',
+    color: '#2E7D32',
   },
   wrongText: {
-    color: '#999',
+    color: '#C62828',
   },
   correctResultBox: {
-    backgroundColor: '#5C3422',
-    borderColor: '#B5652D',
+    backgroundColor: '#E6F4EA',
+    borderColor: '#2E7D32',
     borderWidth: 1,
   },
   wrongResultBox: {
-    backgroundColor: '#4A2C2A',
-    borderColor: '#B5652D',
+    backgroundColor: '#FCE8E6',
+    borderColor: '#C62828',
     borderWidth: 1,
   },
   resultExplanation: {
     fontSize: 14,
-    color: '#555',
+    color: '#4A423C',
     textAlign: 'center',
-    marginBottom: 15,
+    marginBottom: 14,
     lineHeight: 20,
   },
   retryButton: {
-    backgroundColor: '#B5652D',
-    paddingHorizontal: 20,
+    backgroundColor: '#1C1917',
+    paddingHorizontal: 22,
     paddingVertical: 10,
-    borderRadius: 8,
+    borderRadius: 999,
   },
   retryButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: 'bold',
+    color: '#FAF7F4',
+    fontSize: 13,
+    fontWeight: '700',
   },
   searchBox: {
-    marginBottom: 15,
+    marginBottom: 16,
   },
   searchInput: {
-    backgroundColor: '#241C18',
-    borderRadius: 10,
-    padding: 15,
-    fontSize: 16,
+    backgroundColor: '#FFFFFF',
+    padding: 14,
+    fontSize: 15,
     borderWidth: 1,
-    borderColor: '#B5652D',
-    color: '#D2B48C',
+    borderColor: '#D6CCC3',
+    color: '#1C1917',
   },
   dictItem: {
-    backgroundColor: '#241C18',
-    borderRadius: 10,
-    padding: 15,
-    marginBottom: 10,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.3,
-    shadowRadius: 2,
+    borderBottomWidth: 1,
+    borderBottomColor: '#E6DFD8',
+    paddingVertical: 14,
   },
   dictRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: 6,
   },
   dictLeft: {
     flex: 1,
   },
   dictPlaying: {
     fontSize: 12,
-    color: '#B5652D',
+    color: '#B27456',
     marginTop: 3,
     fontStyle: 'italic',
   },
   categoryBadge: {
-    backgroundColor: '#B5652D',
+    borderWidth: 1,
+    borderColor: '#C7BCB4',
     paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
+    paddingVertical: 3,
+    borderRadius: 999,
     alignSelf: 'flex-start',
   },
   categoryBadgeText: {
-    color: '#fff',
-    fontSize: 12,
-    fontWeight: 'bold',
+    color: '#4A423C',
+    fontSize: 11,
+    fontWeight: '700',
   },
   noResults: {
     textAlign: 'center',
-    color: '#999',
+    color: '#786D65',
     fontSize: 16,
     marginTop: 30,
+  },
+  phraseTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  realBadge: {
+    backgroundColor: '#2E7D32',
+    color: '#FFFFFF',
+    fontSize: 9,
+    fontWeight: '800',
+    letterSpacing: 0.8,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: 999,
+    overflow: 'hidden',
+  },
+  voiceBand: {
+    backgroundColor: '#EFE8E0',
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: '#E2D8CE',
+    paddingVertical: 18,
+    paddingHorizontal: 24,
+  },
+  voiceBandInner: {
+    width: '100%',
+    maxWidth: 1180,
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 16,
+  },
+  voiceBandCopy: {
+    flex: 1,
+    minWidth: 240,
+  },
+  voiceBandEyebrow: {
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 1.6,
+    color: '#B27456',
+    marginBottom: 4,
+  },
+  voiceBandText: {
+    fontSize: 14,
+    lineHeight: 21,
+    color: '#4A423C',
+  },
+  voiceBandBtn: {
+    backgroundColor: '#B27456',
+    paddingHorizontal: 18,
+    paddingVertical: 11,
+    borderRadius: 999,
+  },
+  voiceBandBtnText: {
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 0.8,
+  },
+  studioOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(28, 25, 23, 0.62)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 16,
+  },
+  studioPanel: {
+    width: '100%',
+    maxWidth: 760,
+    maxHeight: '92%',
+    backgroundColor: '#FAF7F4',
+    borderRadius: 16,
+    padding: 20,
+    borderWidth: 1,
+    borderColor: '#D6CCC3',
+  },
+  studioHeader: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 12,
+  },
+  studioEyebrow: {
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 1.6,
+    color: '#B27456',
+    marginBottom: 4,
+  },
+  studioTitle: {
+    fontSize: 22,
+    fontWeight: '800',
+    color: '#1C1917',
+  },
+  studioClose: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    borderWidth: 1,
+    borderColor: '#C7BCB4',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  studioCloseText: {
+    fontSize: 15,
+    color: '#4A423C',
+    fontWeight: '700',
+  },
+  studioProgressRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginTop: 16,
+  },
+  studioProgressTrack: {
+    flex: 1,
+    height: 8,
+    borderRadius: 999,
+    backgroundColor: '#E2D8CE',
+    overflow: 'hidden',
+  },
+  studioProgressFill: {
+    height: '100%',
+    borderRadius: 999,
+    backgroundColor: '#2E7D32',
+  },
+  studioProgressText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#4A423C',
+  },
+  studioHint: {
+    fontSize: 13,
+    lineHeight: 20,
+    color: '#6E645D',
+    marginTop: 12,
+  },
+  studioMono: {
+    fontWeight: '700',
+    color: '#1C1917',
+  },
+  studioToolbar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginTop: 14,
+    flexWrap: 'wrap',
+  },
+  studioSearch: {
+    flex: 1,
+    minWidth: 180,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#D6CCC3',
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    fontSize: 14,
+    color: '#1C1917',
+  },
+  studioExportBtn: {
+    backgroundColor: '#1C1917',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 8,
+  },
+  studioExportText: {
+    color: '#FAF7F4',
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 0.8,
+  },
+  studioAiRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    marginTop: 14,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: '#E6DFD8',
+  },
+  studioAiLabel: {
+    flex: 1,
+    fontSize: 12,
+    color: '#6E645D',
+  },
+  studioList: {
+    marginTop: 12,
+  },
+  studioListContent: {
+    paddingBottom: 8,
+  },
+  studioRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: '#E6DFD8',
+  },
+  studioRowText: {
+    flex: 1,
+  },
+  studioPhrase: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#1C1917',
+  },
+  studioEnglish: {
+    fontSize: 13,
+    color: '#4A423C',
+    marginTop: 1,
+  },
+  studioMeta: {
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 0.6,
+    color: '#8A7D73',
+    marginTop: 3,
+  },
+  studioIconBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: '#B27456',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  studioIconText: {
+    fontSize: 14,
+  },
+  studioRecordBtn: {
+    borderWidth: 1,
+    borderColor: '#C62828',
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 999,
+    minWidth: 76,
+    alignItems: 'center',
+  },
+  studioRecordBtnActive: {
+    backgroundColor: '#C62828',
+  },
+  studioRecordText: {
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 0.6,
+    color: '#C62828',
+  },
+  studioDeleteBtn: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#D6CCC3',
+  },
+  studioDeleteText: {
+    fontSize: 13,
   },
 });

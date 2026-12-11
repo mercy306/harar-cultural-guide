@@ -1,770 +1,765 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, Image, TouchableOpacity, Animated, useWindowDimensions } from 'react-native';
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  Animated,
+  Platform,
+  useWindowDimensions,
+} from 'react-native';
+import SafeImage from '../components/SafeImage';
 
 export default function HomeScreen({ navigation }) {
- const [expandedSection, setExpandedSection] = useState(null);
- const { width } = useWindowDimensions();
- const isDesktop = width >= 768;
- 
- // Animation values
- const fadeAnim = new Animated.Value(0);
- const slideAnim = new Animated.Value(50);
+  const [expandedSection, setExpandedSection] = useState(null);
+  const { width } = useWindowDimensions();
+  const isDesktop = width >= 768;
 
- useEffect(() => {
-   // Start animations when component mounts
-   Animated.parallel([
-     Animated.timing(fadeAnim, {
-       toValue: 1,
-       duration: 1000,
-       useNativeDriver: true,
-     }),
-     Animated.timing(slideAnim, {
-       toValue: 0,
-       duration: 800,
-       useNativeDriver: true,
-     }),
-   ]).start();
- }, []);
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const slideAnim = useRef(new Animated.Value(20)).current;
 
- const handleFeaturePress = (screen, index) => {
-   // Add a subtle press animation
-   Animated.sequence([
-     Animated.timing(fadeAnim, {
-       toValue: 0.8,
-       duration: 100,
-       useNativeDriver: true,
-     }),
-     Animated.timing(fadeAnim, {
-       toValue: 1,
-       duration: 100,
-       useNativeDriver: true,
-     }),
-   ]).start();
-   
-   navigation.navigate(screen);
- };
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 700,
+        useNativeDriver: true,
+      }),
+      Animated.timing(slideAnim, {
+        toValue: 0,
+        duration: 600,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, []);
 
- const features = [
-    { title: 'Historic Sites Map', icon: '🗺️', screen: 'Map' },
-    { title: 'Cultural Practices', icon: '🎭', screen: 'Culture' },
-    { title: 'Traditional Foods', icon: '🍲', screen: 'Foods' },
-    { title: 'Harari Language', icon: '📚', screen: 'Language' },
-    { title: 'Local Stories', icon: '📖', screen: 'Stories' },
+  const features = [
+    {
+      title: 'Historic Sites Map',
+      screen: 'Map',
+      desc: 'Walk the Jugol walls, gates, and mosques.',
+      image: 'https://aemeromedia.com/storage/2024/05/8225043655_c4714d409b_b-1200x900.jpg',
+    },
+    {
+      title: 'Cultural Practices',
+      screen: 'Culture',
+      desc: 'Coffee ceremonies, weaving, and living rituals.',
+      image: 'https://aemeromedia.com/storage/2024/05/Harari-Culture.jpg',
+    },
+    {
+      title: 'Traditional Foods',
+      screen: 'Foods',
+      desc: 'Spiced stews, sambusa, and Harari tea.',
+      image: 'https://live.staticflickr.com/5219/5402008189_5a619a00c3_b.jpg',
+    },
+    {
+      title: 'Harari Language',
+      screen: 'Language',
+      desc: 'Phrases, grammar, and Gey Sinan audio.',
+      image: 'https://aemeromedia.com/storage/2024/07/shewal-scaled-1-1200x675.jpg',
+    },
+    {
+      title: 'Local Stories',
+      screen: 'Stories',
+      desc: 'Legends of the hyena men and Rimbaud.',
+      image: 'https://www.historyhit.com/app/uploads/2020/11/shutterstock_Harar-Walls-1.jpg',
+    },
   ];
 
- return (
-    <ScrollView style={styles.container}>
-      {/* Traditional Harari Header */}
-      <View style={styles.header}>
-        <Text style={styles.title}>Welcome to Harar</Text>
-        <Text style={styles.subtitle}>Discover the Cultural Heritage of Ethiopia's Historic City</Text>
-      </View>
+  const serifFont = Platform.OS === 'web' ? 'Georgia, "Times New Roman", serif' : 'serif';
 
-      {/* Hero with Traditional Pattern Border */}
-      <Animated.View style={[
-        styles.heroWrapper,
-        {
-          opacity: fadeAnim,
-          transform: [{ translateY: slideAnim }]
-        }
-      ]}>
-        <View style={styles.heroCard}>
-          <Image 
-            source={{ uri: 'https://cloudfront-eu-central-1.images.arcpublishing.com/thenational/AWKLZFXLBGFWO3DGPHGPJQ544U.jpg' }} 
-          style={[styles.heroImage, isDesktop && styles.heroImageDesktop]}
-         resizeMode="cover"
-          />
+  return (
+    <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent}>
+      {/* El Zanjon-inspired Split Editorial Hero */}
+      <Animated.View
+        style={[
+          styles.heroSplit,
+          isDesktop && styles.heroSplitDesktop,
+          { opacity: fadeAnim, transform: [{ translateY: slideAnim }] },
+        ]}
+      >
+        <View style={[styles.heroLeft, isDesktop && styles.heroLeftDesktop]}>
+          <Text style={[styles.heroHeadlineSans, isDesktop && styles.heroHeadlineSansDesktop]}>
+            JOURNEY INTO THE ANCIENT ORIGINS
+          </Text>
+          <Text
+            style={[
+              styles.heroHeadlineSerif,
+              isDesktop && styles.heroHeadlineSerifDesktop,
+              { fontFamily: serifFont },
+            ]}
+          >
+            OF HARAR JUGOL
+          </Text>
+
+          <Text style={styles.heroLead}>
+            The walled alleys of Harar connect centuries of Islamic scholarship, vibrant markets, and living folklore at Ethiopia's most storied UNESCO heritage city.
+          </Text>
+
+          <TouchableOpacity onPress={() => navigation.navigate('Map')} activeOpacity={0.7}>
+            <Text style={styles.heroLink}>Explore Historic Sites</Text>
+          </TouchableOpacity>
+        </View>
+
+        {isDesktop && (
+          <View style={styles.heritageBadge}>
+            <Text style={styles.heritageBadgeTop}>UNESCO</Text>
+            <Text style={styles.heritageBadgeYear}>2006</Text>
+          </View>
+        )}
+
+        <View style={[styles.heroRight, isDesktop && styles.heroRightDesktop]}>
+          <View style={[styles.galleryCollage, isDesktop && styles.galleryCollageDesktop]}>
+            <View style={[styles.photoBackWrap, isDesktop && styles.photoBackWrapDesktop]}>
+              <SafeImage
+                uri="https://cloudfront-eu-central-1.images.arcpublishing.com/thenational/AWKLZFXLBGFWO3DGPHGPJQ544U.jpg"
+                style={styles.collageImage}
+                fallbackIcon="🏰"
+              />
+            </View>
+            <View style={[styles.photoFrontWrap, isDesktop && styles.photoFrontWrapDesktop]}>
+              <SafeImage
+                uri="https://upload.wikimedia.org/wikipedia/commons/a/a9/The_Hyena_Man_of_Harar.jpg"
+                style={styles.collageImage}
+                fallbackIcon="🐺"
+              />
+            </View>
+          </View>
+          {isDesktop && (
+            <View style={styles.edgePeekWrap}>
+              <SafeImage
+                uri="https://aemeromedia.com/storage/2024/05/8225043655_c4714d409b_b-1200x900.jpg"
+                style={styles.collageImage}
+                hideOnError
+              />
+            </View>
+          )}
         </View>
       </Animated.View>
 
-      {/* Intro Section */}
-      <View style={styles.section}>
-        <View style={styles.introCard}>
-          <Text style={styles.introTitle}>About Harar</Text>
-          <Text style={styles.introText}>
-            Harar is a UNESCO World Heritage Site and one of Ethiopia's most culturally significant cities. 
-            Known for its ancient walls, colorful markets, rich Islamic heritage, and the famous hyena men, 
-            Harar offers a unique glimpse into centuries of tradition and history.
-          </Text>
+      {/* Editorial About Spread (Cream Canvas, No Card Box) */}
+      <View style={styles.bandCream}>
+        <View style={[styles.bandInner, isDesktop && styles.editorialSpreadDesktop]}>
+          <View style={isDesktop ? styles.spreadLeft : styles.spreadFull}>
+            <Text style={styles.eyebrow}>HERITAGE OVERVIEW</Text>
+            <Text style={[styles.editorialHeading, { fontFamily: serifFont }]}>
+              A Living Museum Behind Ancient Walls
+            </Text>
+            <TouchableOpacity onPress={() => navigation.navigate('Stories')} activeOpacity={0.7}>
+              <Text style={styles.underlinedAction}>Read Local Stories</Text>
+            </TouchableOpacity>
+          </View>
+          <View style={isDesktop ? styles.spreadRight : styles.spreadFull}>
+            <Text style={styles.editorialBody}>
+              Harar is a UNESCO World Heritage Site and one of Ethiopia's most culturally significant cities. Known for its 16th-century Jugol walls, 82 historic mosques, colorful spice markets, and the famous hyena men, Harar preserves over a millennium of living tradition.
+            </Text>
+            <View style={styles.editorialRuleRow}>
+              <View style={styles.editorialMetric}>
+                <Text style={[styles.metricValue, { fontFamily: serifFont }]}>82</Text>
+                <Text style={styles.metricLabel}>HISTORIC MOSQUES</Text>
+              </View>
+              <View style={styles.editorialMetric}>
+                <Text style={[styles.metricValue, { fontFamily: serifFont }]}>5</Text>
+                <Text style={styles.metricLabel}>ANCIENT GATES</Text>
+              </View>
+              <View style={styles.editorialMetric}>
+                <Text style={[styles.metricValue, { fontFamily: serifFont }]}>2006</Text>
+                <Text style={styles.metricLabel}>UNESCO SITE</Text>
+              </View>
+            </View>
+          </View>
         </View>
       </View>
 
-      {/* Feature Cards - Harari Style */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Explore Features</Text>
-        <View style={styles.featureGrid}>
-          {features.map((feature, index) => (
-            <TouchableOpacity 
-              key={index}
-          style={[styles.featureCard, isDesktop && styles.featureCardDesktop]}
-              onPress={() => handleFeaturePress(feature.screen, index)}
-            >
-              <View style={styles.featureIconContainer}>
-                <Text style={styles.featureIcon}>{feature.icon}</Text>
+      {/* Editorial Photo Chapters (Warm Stone Band) */}
+      <View style={styles.bandStone}>
+        <View style={styles.bandInner}>
+          <Text style={styles.eyebrowDark}>CURATED CHAPTERS</Text>
+          <Text style={[styles.bandHeading, { fontFamily: serifFont }]}>Explore Harar</Text>
+          <View style={[styles.chapterGrid, isDesktop && styles.chapterGridDesktop]}>
+            {features.map((feature, index) => (
+              <TouchableOpacity
+                key={feature.screen}
+                style={[styles.chapterItem, isDesktop && styles.chapterItemDesktop]}
+                onPress={() => navigation.navigate(feature.screen)}
+                activeOpacity={0.85}
+              >
+                <SafeImage
+                  uri={feature.image}
+                  style={styles.chapterImage}
+                  hideOnError
+                />
+                <View style={styles.chapterMeta}>
+                  <Text style={styles.chapterIndex}>0{index + 1}</Text>
+                  <Text style={[styles.chapterTitle, { fontFamily: serifFont }]}>
+                    {feature.title}
+                  </Text>
+                  <Text style={styles.chapterDesc}>{feature.desc}</Text>
+                  <Text style={styles.chapterLink}>Explore →</Text>
+                </View>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+      </View>
+
+      {/* Split Editorial Feature: The Harari People & Chronology */}
+      <View style={styles.bandTerracotta}>
+        <View style={[styles.bandInner, isDesktop && styles.editorialSpreadDesktop]}>
+          <View style={isDesktop ? styles.spreadLeft : styles.spreadFull}>
+            <Text style={styles.eyebrowDark}>GEY SINAN • CHRONOLOGY</Text>
+            <Text style={[styles.editorialHeading, { fontFamily: serifFont }]}>
+              The Harari People & Timeline
+            </Text>
+            <Text style={styles.editorialBodyDark}>
+              The Harari people are one of Ethiopia's oldest cultural communities, speaking Harari (Gey Sinan) and stewarding a continuous urban heritage spanning over 1,000 years.
+            </Text>
+          </View>
+          <View style={isDesktop ? styles.spreadRight : styles.spreadFull}>
+            {[
+              { date: '7TH–10TH CENTURY', desc: 'Foundation of Harar as an Islamic center' },
+              { date: '16TH CENTURY', desc: 'Rises as the Emirate of Harar' },
+              { date: '1560S', desc: 'Jugol fortified wall & five gates constructed' },
+              { date: '2006', desc: 'Inscribed as a UNESCO World Heritage Site' },
+            ].map((ev) => (
+              <View key={ev.date} style={styles.timelineRow}>
+                <Text style={styles.timelineDate}>{ev.date}</Text>
+                <Text style={[styles.timelineDesc, { fontFamily: serifFont }]}>{ev.desc}</Text>
               </View>
-              <Text style={styles.featureTitle}>{feature.title}</Text>
+            ))}
+          </View>
+        </View>
+      </View>
+
+      {/* Living Traditions Accordion on Cream */}
+      <View style={styles.bandCream}>
+        <View style={styles.bandInner}>
+          <Text style={styles.eyebrow}>LIVING HERITAGE</Text>
+          <Text style={[styles.bandHeading, { fontFamily: serifFont }]}>Culture & Traditions</Text>
+
+          {[
+            {
+              key: 'clothing',
+              title: 'Traditional Clothing',
+              details: ['Women: Colorful dresses with intricate patterns', 'Men: White robes (kuta) and turbans'],
+            },
+            {
+              key: 'houses',
+              title: 'Traditional Houses (Gey Gar)',
+              details: ['Mesob (handwoven wall baskets)', 'Nädaaba (raised seating platforms)', 'Natural-pigment interior decor'],
+            },
+            {
+              key: 'marriage',
+              title: 'Marriage Traditions',
+              details: ['Family proposal & blessings', 'Traditional gifts to the bride', 'Nikah contract & celebration feast'],
+            },
+          ].map((item) => (
+            <TouchableOpacity
+              key={item.key}
+              style={styles.accordionRow}
+              onPress={() => setExpandedSection(expandedSection === item.key ? null : item.key)}
+              activeOpacity={0.75}
+            >
+              <View style={styles.accordionHeader}>
+                <Text style={[styles.accordionTitle, { fontFamily: serifFont }]}>{item.title}</Text>
+                <Text style={styles.accordionToggle}>{expandedSection === item.key ? '−' : '+'}</Text>
+              </View>
+              {expandedSection === item.key && (
+                <View style={styles.accordionBody}>
+                  {item.details.map((line, i) => (
+                    <Text key={i} style={styles.accordionDetail}>— {line}</Text>
+                  ))}
+                </View>
+              )}
             </TouchableOpacity>
           ))}
         </View>
       </View>
 
-      {/* Quick Facts */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Quick Facts</Text>
-        <View style={styles.factsCard}>
-          <View style={styles.factRow}>
-            <Text style={styles.factIcon}>📍</Text>
-            <View style={styles.factTextContainer}>
-              <Text style={styles.factLabel}>Location</Text>
-              <Text style={styles.factValue}>Eastern Ethiopia</Text>
-            </View>
-          </View>
-          <View style={styles.divider}></View>
-          <View style={styles.factRow}>
-            <Text style={styles.factIcon}>🏛️</Text>
-            <View style={styles.factTextContainer}>
-              <Text style={styles.factLabel}>Founded</Text>
-              <Text style={styles.factValue}>7th-10th century</Text>
-            </View>
-          </View>
-          <View style={styles.divider}></View>
-          <View style={styles.factRow}>
-            <Text style={styles.factIcon}>🧱</Text>
-            <View style={styles.factTextContainer}>
-              <Text style={styles.factLabel}>Jugol Wall</Text>
-              <Text style={styles.factValue}>5km with 5 gates</Text>
-            </View>
-          </View>
-          <View style={styles.divider}></View>
-          <View style={styles.factRow}>
-            <Text style={styles.factIcon}>🕌</Text>
-            <View style={styles.factTextContainer}>
-              <Text style={styles.factLabel}>Mosques</Text>
-              <Text style={styles.factValue}>82+ within walls</Text>
-            </View>
+      {/* Visitor Essentials Band */}
+      <View style={styles.bandStone}>
+        <View style={styles.bandInner}>
+          <Text style={styles.eyebrowDark}>PLAN YOUR VISIT</Text>
+          <Text style={[styles.bandHeading, { fontFamily: serifFont }]}>Visitor Essentials</Text>
+          <View style={[styles.essentialsGrid, isDesktop && styles.essentialsGridDesktop]}>
+            {[
+              {
+                num: '01',
+                title: 'Best Time to Visit',
+                text: 'October to March offers mild, dry weather ideal for walking Jugol’s narrow alleys and attending evening hyena feedings.',
+              },
+              {
+                num: '02',
+                title: 'Getting Around Jugol',
+                text: 'The walled old city is best explored on foot. Local guides at the main gates help navigate the 368 historic alleyways.',
+              },
+              {
+                num: '03',
+                title: 'Respectful Etiquette',
+                text: 'Dress modestly when visiting mosques, ask permission before photographing locals, and use your right hand for greetings and dining.',
+              },
+              {
+                num: '04',
+                title: 'Evening Traditions',
+                text: 'Arrive near Assum or Erer Gate just after dusk (around 6:30 PM) to witness the centuries-old hyena feeding ritual.',
+              },
+            ].map((item) => (
+              <View key={item.num} style={[styles.essentialItem, isDesktop && styles.essentialItemDesktop]}>
+                <Text style={styles.chapterIndex}>{item.num}</Text>
+                <Text style={[styles.essentialTitle, { fontFamily: serifFont }]}>{item.title}</Text>
+                <Text style={styles.essentialText}>{item.text}</Text>
+              </View>
+            ))}
           </View>
         </View>
       </View>
 
-      {/* Harari People - Earth Tone Card */}
-      <View style={styles.section}>
-        <TouchableOpacity 
-          activeOpacity={0.9}
-          style={styles.cultureHighlightCard}
-        >
-          <Image 
-            source={{ uri: 'https://aemeromedia.com/storage/2024/07/shewal-scaled-1-1200x675.jpg' }} 
-            style={styles.cultureImage}
-            resizeMode="cover"
-          />
-          <View style={styles.cultureContentOverlay}>
-            <Text style={styles.cultureHighlightTitle}>The Harari People</Text>
-            <Text style={styles.cultureHighlightText}>
-              The Harari people are one of the oldest cultural groups in Ethiopia. Their language is{' '}
-              <Text style={styles.accentText}>Harari</Text>, also called{' '}
-              <Text style={styles.accentText}>Gey Sinan</Text>.
-            </Text>
-            <View style={styles.statsRow}>
-              <View style={styles.statItem}>
-                <Text style={styles.statNumber}>~25K</Text>
-                <Text style={styles.statDescription}>Population</Text>
-              </View>
-              <View style={styles.statDivider}></View>
-              <View style={styles.statItem}>
-                <Text style={styles.statNumber}>99%</Text>
-                <Text style={styles.statDescription}>Muslim</Text>
-              </View>
-              <View style={styles.statDivider}></View>
-              <View style={styles.statItem}>
-                <Text style={styles.statNumber}>Semitic</Text>
-                <Text style={styles.statDescription}>Language</Text>
-              </View>
-            </View>
-          </View>
-        </TouchableOpacity>
-      </View>
-
-      {/* Timeline - Traditional Colors */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Historical Timeline</Text>
-        <View style={styles.timelineCard}>
-          <Image 
-            source={{ uri: 'https://images.unsplash.com/photo-1572295717955-0e8917e7e4a8?w=600' }} 
-            style={styles.timelineHeaderImage}
-            resizeMode="cover"
-          />
-          <View style={styles.timelineContentWrapper}>
-            <View style={styles.timelineEvent}>
-              <View style={styles.timelineMarker}></View>
-              <View style={styles.timelineContent}>
-                <Text style={styles.timelineDate}>7th-10th Century</Text>
-                <Text style={styles.timelineDescription}>Foundation of Harar</Text>
-              </View>
-            </View>
-            <View style={styles.divider}></View>
-            <View style={styles.timelineEvent}>
-              <View style={styles.timelineMarker}></View>
-              <View style={styles.timelineContent}>
-                <Text style={styles.timelineDate}>16th Century</Text>
-                <Text style={styles.timelineDescription}>Becomes Emirate</Text>
-              </View>
-            </View>
-            <View style={styles.divider}></View>
-            <View style={styles.timelineEvent}>
-              <View style={styles.timelineMarker}></View>
-              <View style={styles.timelineContent}>
-                <Text style={styles.timelineDate}>1560s</Text>
-                <Text style={styles.timelineDescription}>Jugol Wall Built</Text>
-              </View>
-            </View>
-            <View style={styles.divider}></View>
-            <View style={styles.timelineEvent}>
-              <View style={styles.timelineMarker}></View>
-              <View style={styles.timelineContent}>
-                <Text style={styles.timelineDate}>2006</Text>
-                <Text style={styles.timelineDescription}>UNESCO Site</Text>
-              </View>
-            </View>
-          </View>
-        </View>
-      </View>
-
-      {/* Culture Expandable Cards */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Culture & Traditions</Text>
-        
-        <TouchableOpacity 
-     style={styles.traditionCard}
-         onPress={() => setExpandedSection(expandedSection === 'clothing' ? null : 'clothing')}
-        >
-          <View style={styles.traditionHeader}>
-            <View style={styles.traditionIconBox}>
-              <Text style={styles.traditionEmoji}>👘</Text>
-            </View>
-            <Text style={styles.traditionTitle}>Traditional Clothing</Text>
-            <Text style={styles.traditionArrow}>{expandedSection === 'clothing' ? '▼' : '▶'}</Text>
-          </View>
-          {expandedSection === 'clothing' && (
-            <View style={styles.traditionContent}>
-              <Text style={styles.traditionDetail}>• Women: Colorful dresses with intricate patterns</Text>
-              <Text style={styles.traditionDetail}>• Men: White robes (kuta) and turbans</Text>
-            </View>
-          )}
-        </TouchableOpacity>
-
-        <TouchableOpacity 
-     style={styles.traditionCard}
-         onPress={() => setExpandedSection(expandedSection === 'houses' ? null : 'houses')}
-        >
-          <View style={styles.traditionHeader}>
-            <View style={styles.traditionIconBox}>
-              <Text style={styles.traditionEmoji}>🏠</Text>
-            </View>
-            <Text style={styles.traditionTitle}>Traditional Houses</Text>
-            <Text style={styles.traditionArrow}>{expandedSection === 'houses' ? '▼' : '▶'}</Text>
-          </View>
-          {expandedSection === 'houses' && (
-            <View style={styles.traditionContent}>
-              <Text style={styles.traditionDetail}>• Mesob (wall baskets)</Text>
-              <Text style={styles.traditionDetail}>• Nädaaba (wooden seating)</Text>
-              <Text style={styles.traditionDetail}>• Decorated interiors</Text>
-            </View>
-          )}
-        </TouchableOpacity>
-
-        <TouchableOpacity 
-     style={styles.traditionCard}
-         onPress={() => setExpandedSection(expandedSection === 'marriage' ? null : 'marriage')}
-        >
-          <View style={styles.traditionHeader}>
-            <View style={styles.traditionIconBox}>
-              <Text style={styles.traditionEmoji}>💒</Text>
-            </View>
-            <Text style={styles.traditionTitle}>Marriage Traditions</Text>
-            <Text style={styles.traditionArrow}>{expandedSection === 'marriage' ? '▼' : '▶'}</Text>
-          </View>
-          {expandedSection === 'marriage' && (
-            <View style={styles.traditionContent}>
-              <Text style={styles.traditionDetail}>1. Family proposal</Text>
-              <Text style={styles.traditionDetail}>2. Gifts to bride</Text>
-              <Text style={styles.traditionDetail}>3. Nikah contract</Text>
-              <Text style={styles.traditionDetail}>4. Celebration feast</Text>
-            </View>
-          )}
-        </TouchableOpacity>
-      </View>
-
-      {/* Festivals - Warm Tiles */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Major Festivals</Text>
-        <View style={styles.festivalTiles}>
-          <View style={styles.festivalTile}>
-            <Image source={{ uri: 'https://images.unsplash.com/photo-1596700095839-81c7c3eaac6d?w=300' }} style={styles.festivalTileImage} resizeMode="cover" />
-            <View style={styles.festivalTileOverlay}>
-              <Text style={styles.festivalIconLarge}>🌙</Text>
-            </View>
-            <Text style={styles.festivalTileName}>Eid al-Fitr</Text>
-          </View>
-          <View style={styles.festivalTile}>
-            <Image source={{ uri: 'https://images.unsplash.com/photo-1542665097-f33fd0bb8fa3?w=300' }} style={styles.festivalTileImage} resizeMode="cover" />
-            <View style={styles.festivalTileOverlay}>
-              <Text style={styles.festivalIconLarge}>🐐</Text>
-            </View>
-            <Text style={styles.festivalTileName}>Eid al-Adha</Text>
-          </View>
-          <View style={styles.festivalTile}>
-            <Image source={{ uri: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=300' }} style={styles.festivalTileImage} resizeMode="cover" />
-            <View style={styles.festivalTileOverlay}>
-              <Text style={styles.festivalIconLarge}>⭐</Text>
-            </View>
-            <Text style={styles.festivalTileName}>Mawlid</Text>
-          </View>
-          <View style={styles.festivalTile}>
-            <Image source={{ uri: 'https://images.unsplash.com/photo-1519817650390-64a93db51149?w=300' }} style={styles.festivalTileImage} resizeMode="cover" />
-            <View style={styles.festivalTileOverlay}>
-              <Text style={styles.festivalIconLarge}>🙏</Text>
-            </View>
-            <Text style={styles.festivalTileName}>Ashura</Text>
-          </View>
-        </View>
-      </View>
-
-      {/* Global Community */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Global Community</Text>
-        <View style={styles.communityCard}>
-          <Text style={styles.communityEmoji}>🌍</Text>
-          <Text style={styles.communityTitle}>Harari People Worldwide</Text>
+      {/* Espresso Footer Band */}
+      <View style={styles.bandEspresso}>
+        <View style={styles.bandInnerCenter}>
+          <Text style={styles.eyebrowGold}>GLOBAL DIASPORA</Text>
+          <Text style={[styles.espressoTitle, { fontFamily: serifFont }]}>
+            Harari People Worldwide
+          </Text>
           <View style={styles.regionPills}>
-            <View style={styles.regionPill}><Text style={styles.regionPillText}>Africa</Text></View>
-            <View style={styles.regionPill}><Text style={styles.regionPillText}>Middle East</Text></View>
-            <View style={styles.regionPill}><Text style={styles.regionPillText}>North America</Text></View>
-            <View style={styles.regionPill}><Text style={styles.regionPillText}>Europe</Text></View>
+            {['Africa', 'Middle East', 'North America', 'Europe'].map((region) => (
+              <View key={region} style={styles.regionPill}>
+                <Text style={styles.regionPillText}>{region}</Text>
+              </View>
+            ))}
           </View>
         </View>
       </View>
-
-      <View style={{ height: 40 }}></View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
- container: {
+  container: {
     flex: 1,
-    backgroundColor: '#14100E',
+    backgroundColor: '#FAF7F4',
   },
- header: {
-    backgroundColor: '#5C3422',
-    paddingVertical: 50,
-    paddingHorizontal: 25,
-    alignItems: 'center',
-    borderBottomLeftRadius: 30,
-    borderBottomRightRadius: 30,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
-    elevation: 12,
+  scrollContent: {
+    paddingBottom: 0,
   },
- title: {
+  heroSplit: {
+    width: '100%',
+    flexDirection: 'column',
+  },
+  heroSplitDesktop: {
+    flexDirection: 'row',
+    minHeight: 540,
+    position: 'relative',
+  },
+  heroLeft: {
+    backgroundColor: '#B27456',
+    paddingHorizontal: 28,
+    paddingVertical: 40,
+    justifyContent: 'center',
+  },
+  heroLeftDesktop: {
+    width: '42%',
+    paddingHorizontal: 52,
+    paddingVertical: 64,
+  },
+  heroHeadlineSans: {
+    fontSize: 32,
+    fontWeight: '900',
+    color: '#1C1917',
+    lineHeight: 36,
+    letterSpacing: -0.5,
+  },
+  heroHeadlineSansDesktop: {
     fontSize: 42,
+    lineHeight: 46,
+  },
+  heroHeadlineSerif: {
+    fontSize: 32,
+    fontWeight: '400',
+    color: '#1C1917',
+    lineHeight: 38,
+    marginBottom: 24,
+  },
+  heroHeadlineSerifDesktop: {
+    fontSize: 42,
+    lineHeight: 48,
+  },
+  heroLead: {
+    fontSize: 15,
+    color: '#2A221E',
+    lineHeight: 23,
+    marginBottom: 22,
+    maxWidth: 420,
+  },
+  heroLink: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#1C1917',
+    textDecorationLine: 'underline',
+  },
+  heritageBadge: {
+    position: 'absolute',
+    left: '42%',
+    top: 48,
+    marginLeft: -36,
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: '#1C1917',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 10,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.25,
+    shadowRadius: 8,
+    elevation: 6,
+  },
+  heritageBadgeTop: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: '#F0C27B',
+    letterSpacing: 1,
+  },
+  heritageBadgeYear: {
+    fontSize: 15,
     fontWeight: '800',
     color: '#FFFFFF',
-    marginBottom: 12,
-    textShadowColor: 'rgba(0, 0, 0, 0.3)',
-    textShadowOffset: { width: 2, height: 2 },
-    textShadowRadius: 4,
   },
- subtitle: {
-    fontSize: 16,
-    color: '#D2B48C',
-    textAlign: 'center',
-    lineHeight: 24,
-    fontWeight: '500',
+  heroRight: {
+    backgroundColor: '#C7BCB4',
+    padding: 24,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
- heroWrapper: {
-    paddingHorizontal: 20,
-    marginTop: -25,
+  heroRightDesktop: {
+    width: '58%',
+    padding: 48,
+    position: 'relative',
   },
- heroCard: {
-    borderRadius: 24,
+  galleryCollage: {
+    width: '100%',
+    height: 280,
+    position: 'relative',
+  },
+  galleryCollageDesktop: {
+    maxWidth: 580,
+    height: 430,
+  },
+  photoBackWrap: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: '68%',
+    height: '68%',
     overflow: 'hidden',
-    backgroundColor: '#FFFFFF',
-    borderWidth: 0,
+    backgroundColor: '#A89B92',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.15,
+    shadowOpacity: 0.18,
     shadowRadius: 16,
-    elevation: 12,
-  },
- heroImage: {
-    width: '100%',
-    height: 220,
-  },
- heroImageDesktop: {
-    height: 340,
-  },
- section: {
-    padding: 20,
-  },
- introCard: {
-    backgroundColor: '#241C18',
-    borderRadius: 20,
-    padding: 28,
-    borderWidth: 0,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
     elevation: 6,
   },
- introTitle: {
-    fontSize: 28,
-    fontWeight: '700',
-    color: '#F0C27B',
-    marginBottom: 16,
+  photoBackWrapDesktop: {
+    width: '62%',
+    height: '66%',
   },
- introText: {
+  photoFrontWrap: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    width: '66%',
+    height: '72%',
+    overflow: 'hidden',
+    backgroundColor: '#8D7F75',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: 0.24,
+    shadowRadius: 20,
+    elevation: 10,
+  },
+  photoFrontWrapDesktop: {
+    width: '58%',
+    height: '72%',
+    right: 24,
+  },
+  edgePeekWrap: {
+    position: 'absolute',
+    right: 0,
+    top: 24,
+    bottom: 24,
+    width: 64,
+    overflow: 'hidden',
+    backgroundColor: '#A89B92',
+  },
+  collageImage: {
+    width: '100%',
+    height: '100%',
+  },
+  bandCream: {
+    backgroundColor: '#FAF7F4',
+    paddingVertical: 56,
+    paddingHorizontal: 28,
+  },
+  bandStone: {
+    backgroundColor: '#D6CCC3',
+    paddingVertical: 56,
+    paddingHorizontal: 28,
+  },
+  bandTerracotta: {
+    backgroundColor: '#B27456',
+    paddingVertical: 56,
+    paddingHorizontal: 28,
+  },
+  bandEspresso: {
+    backgroundColor: '#1C1917',
+    paddingVertical: 52,
+    paddingHorizontal: 28,
+  },
+  bandInner: {
+    width: '100%',
+    maxWidth: 1180,
+    alignSelf: 'center',
+  },
+  bandInnerCenter: {
+    width: '100%',
+    maxWidth: 1180,
+    alignSelf: 'center',
+    alignItems: 'center',
+  },
+  editorialSpreadDesktop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 48,
+  },
+  spreadLeft: {
+    width: '40%',
+  },
+  spreadRight: {
+    width: '55%',
+  },
+  spreadFull: {
+    width: '100%',
+    marginBottom: 24,
+  },
+  eyebrow: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: '#B27456',
+    letterSpacing: 1.8,
+    marginBottom: 10,
+  },
+  eyebrowDark: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: '#1C1917',
+    letterSpacing: 1.8,
+    marginBottom: 10,
+    opacity: 0.75,
+  },
+  eyebrowGold: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: '#F0C27B',
+    letterSpacing: 1.8,
+    marginBottom: 10,
+  },
+  editorialHeading: {
+    fontSize: 34,
+    color: '#1C1917',
+    lineHeight: 40,
+    marginBottom: 20,
+  },
+  bandHeading: {
+    fontSize: 32,
+    color: '#1C1917',
+    marginBottom: 28,
+  },
+  underlinedAction: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#1C1917',
+    textDecorationLine: 'underline',
+  },
+  editorialBody: {
     fontSize: 16,
-    color: '#E6D5C3',
+    color: '#4A423C',
+    lineHeight: 27,
+    marginBottom: 28,
+  },
+  editorialBodyDark: {
+    fontSize: 16,
+    color: '#2A221E',
     lineHeight: 26,
   },
- sectionTitle: {
-    fontSize: 26,
+  editorialRuleRow: {
+    flexDirection: 'row',
+    borderTopWidth: 1,
+    borderTopColor: '#D6CCC3',
+    paddingTop: 22,
+    gap: 32,
+  },
+  editorialMetric: {
+    minWidth: 90,
+  },
+  metricValue: {
+    fontSize: 28,
+    color: '#1C1917',
+  },
+  metricLabel: {
+    fontSize: 10,
     fontWeight: '700',
-    color: '#F0C27B',
+    color: '#786D65',
+    letterSpacing: 1.2,
+    marginTop: 4,
+  },
+  chapterGrid: {
+    width: '100%',
+  },
+  chapterGridDesktop: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    gap: 20,
+  },
+  chapterItem: {
+    width: '100%',
+    backgroundColor: '#FAF7F4',
     marginBottom: 20,
-    marginLeft: 5,
-  },
- featureGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-  },
- featureCard: {
-    width: '48%',
-    backgroundColor: '#241C18',
-    borderRadius: 20,
-    padding: 20,
-    marginBottom: 16,
-    borderWidth: 0,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
-    elevation: 6,
-    alignItems: 'center',
-  },
- featureCardDesktop: {
-    width: '18.5%',
-  },
- featureIconContainer: {
-    width: 70,
-    height: 70,
-    borderRadius: 35,
-    backgroundColor: '#5C3422',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 12,
-    borderWidth: 0,
-    shadowColor: '#B5652D',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 4,
-  },
- featureIcon: {
-    fontSize: 36,
-  },
- featureTitle: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#D2B48C',
-    textAlign: 'center',
-    marginTop: 8,
-  },
- factsCard: {
-    backgroundColor: '#241C18',
-    borderRadius: 15,
-    padding: 15,
-    borderWidth: 1,
-    borderColor: '#5A3B2A',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.3,
-    shadowRadius: 6,
-    elevation: 4,
-  },
- factRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 12,
-  },
- factIcon: {
-    fontSize: 28,
-    marginRight: 15,
-  },
- factTextContainer: {
-    flex: 1,
-  },
- factLabel: {
-    fontSize: 13,
-    color: '#F0C27B',
-    fontWeight: '600',
-    marginBottom: 3,
-  },
- factValue: {
-    fontSize: 16,
-    color: '#FFFFFF',
-    fontWeight: 'bold',
-  },
- divider: {
-    height: 1,
-    backgroundColor: '#4A3529',
-    marginVertical: 5,
-  },
- cultureHighlightCard: {
-    backgroundColor: '#3A2419',
-    borderRadius: 15,
-    borderWidth: 1,
-    borderColor: '#B5652D',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 6,
     overflow: 'hidden',
   },
- cultureImage: {
+  chapterItemDesktop: {
+    width: '18.3%',
+    marginBottom: 0,
+  },
+  chapterImage: {
     width: '100%',
-    height: 180,
+    height: 150,
   },
- cultureContentOverlay: {
-    padding: 20,
-  },
- cultureHighlightTitle: {
-    fontSize: 26,
-    fontWeight: 'bold',
-    color: '#F0C27B',
-    marginBottom: 12,
-  },
- cultureHighlightText: {
-    fontSize: 15,
-    color: '#E6D5C3',
-    lineHeight: 23,
-  },
- accentText: {
-    fontWeight: 'bold',
-    color: '#FFFFFF',
-  },
- statsRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    marginTop: 18,
-    paddingTop: 18,
-    borderTopWidth: 1,
-    borderTopColor: '#5A3B2A',
-  },
- statItem: {
-    alignItems: 'center',
-  },
- statNumber: {
-    fontSize: 22,
-    fontWeight: 'bold',
-    color: '#F0C27B',
-    marginBottom: 4,
-  },
- statDescription: {
-    fontSize: 12,
-    color: '#D2B48C',
-  },
- statDivider: {
-    width: 1,
-    backgroundColor: '#5A3B2A',
-  },
- timelineCard: {
-    backgroundColor: '#241C18',
-    borderRadius: 15,
-    borderWidth: 1,
-    borderColor: '#5A3B2A',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.3,
-    shadowRadius: 6,
-    elevation: 4,
-    overflow: 'hidden',
-  },
- timelineHeaderImage: {
-    width: '100%',
-    height: 140,
-  },
- timelineContentWrapper: {
-    padding: 15,
-  },
- timelineEvent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 10,
-  },
- timelineMarker: {
-    width: 14,
-    height: 14,
-    borderRadius: 7,
-    backgroundColor: '#F0C27B',
-    marginRight: 12,
-    borderWidth: 2,
-    borderColor: '#B5652D',
-  },
- timelineContent: {
-    flex: 1,
-  },
- timelineDate: {
-    fontSize: 13,
-    color: '#F0C27B',
-    fontWeight: 'bold',
-    marginBottom: 3,
-  },
- timelineDescription: {
-    fontSize: 15,
-    color: '#E6D5C3',
-  },
- traditionCard: {
-    backgroundColor: '#241C18',
-    borderRadius: 12,
+  chapterMeta: {
     padding: 16,
-    marginBottom: 10,
-    borderWidth: 1,
-    borderColor: '#5A3B2A',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 3,
   },
- traditionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  chapterIndex: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: '#B27456',
+    letterSpacing: 1.2,
+    marginBottom: 6,
   },
- traditionIconBox: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: '#5C3422',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 12,
-    borderWidth: 1,
-    borderColor: '#B5652D',
-  },
- traditionEmoji: {
-    fontSize: 24,
-  },
- traditionTitle: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#F0C27B',
-    flex: 1,
-  },
- traditionArrow: {
+  chapterTitle: {
     fontSize: 18,
-    color: '#F0C27B',
+    color: '#1C1917',
+    marginBottom: 6,
   },
- traditionContent: {
-    marginTop: 12,
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: '#4A3529',
-    paddingLeft: 60,
+  chapterDesc: {
+    fontSize: 13,
+    color: '#5C5048',
+    lineHeight: 19,
+    marginBottom: 12,
   },
- traditionDetail: {
-    fontSize: 14,
-    color: '#E6D5C3',
-    lineHeight: 22,
+  chapterLink: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#1C1917',
+    textDecorationLine: 'underline',
+  },
+  timelineRow: {
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(28, 25, 23, 0.22)',
+    paddingVertical: 16,
+  },
+  timelineDate: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: '#1C1917',
+    letterSpacing: 1.4,
     marginBottom: 4,
+    opacity: 0.75,
   },
- festivalTiles: {
+  timelineDesc: {
+    fontSize: 19,
+    color: '#1C1917',
+  },
+  accordionRow: {
+    borderTopWidth: 1,
+    borderTopColor: '#D6CCC3',
+    paddingVertical: 20,
+  },
+  accordionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  accordionTitle: {
+    fontSize: 22,
+    color: '#1C1917',
+  },
+  accordionToggle: {
+    fontSize: 24,
+    color: '#B27456',
+    fontWeight: '400',
+  },
+  accordionBody: {
+    marginTop: 12,
+    paddingLeft: 8,
+  },
+  accordionDetail: {
+    fontSize: 15,
+    color: '#4A423C',
+    lineHeight: 24,
+  },
+  essentialsGrid: {
+    width: '100%',
+  },
+  essentialsGridDesktop: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
+    gap: 20,
   },
- festivalTile: {
-    width: '48%',
-    backgroundColor: '#241C18',
-    borderRadius: 12,
-    marginBottom: 10,
-    borderWidth: 1,
-    borderColor: '#5A3B2A',
-    overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 3,
-  },
- festivalTileImage: {
+  essentialItem: {
     width: '100%',
-    height: 90,
-  },
- festivalTileOverlay: {
-    position: 'absolute',
-    top: 8,
-    left: 8,
-    width: 45,
-    height: 45,
-    borderRadius: 22,
-    backgroundColor: 'rgba(26, 26, 26, 0.85)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
- festivalIconLarge: {
-    fontSize: 28,
-  },
- festivalTileName: {
-    fontSize: 15,
-    fontWeight: 'bold',
-    color: '#F0C27B',
-  },
- communityCard: {
-    backgroundColor: '#241C18',
-    borderRadius: 15,
+    backgroundColor: '#FAF7F4',
     padding: 22,
-    borderWidth: 1,
-    borderColor: '#5A3B2A',
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.3,
-    shadowRadius: 6,
-    elevation: 4,
-  },
- communityEmoji: {
-    fontSize: 60,
-    marginBottom: 12,
-  },
- communityTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#F0C27B',
     marginBottom: 16,
   },
- regionPills: {
+  essentialItemDesktop: {
+    width: '23.3%',
+    marginBottom: 0,
+  },
+  essentialTitle: {
+    fontSize: 19,
+    color: '#1C1917',
+    marginBottom: 8,
+  },
+  essentialText: {
+    fontSize: 14,
+    color: '#4A423C',
+    lineHeight: 21,
+  },
+  espressoTitle: {
+    fontSize: 28,
+    color: '#FAF7F4',
+    marginBottom: 20,
+    textAlign: 'center',
+  },
+  regionPills: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'center',
+    gap: 10,
   },
- regionPill: {
-    backgroundColor: '#5C3422',
-    paddingHorizontal: 18,
-    paddingVertical: 9,
-    borderRadius: 20,
-    margin: 4,
+  regionPill: {
     borderWidth: 1,
-    borderColor: '#B5652D',
+    borderColor: '#B27456',
+    paddingHorizontal: 18,
+    paddingVertical: 8,
+    borderRadius: 999,
   },
- regionPillText: {
+  regionPillText: {
+    color: '#FAF7F4',
     fontSize: 13,
-    color: '#E6D5C3',
     fontWeight: '600',
   },
 });

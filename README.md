@@ -36,6 +36,30 @@ A comprehensive mobile application showcasing the rich history, traditions, and 
 
 ## Getting Started 🚀
 
+### Real Human Voice-Over 🎙️
+
+The app ships with **real human recordings**, not an AI voice. Every phrase can
+be recorded once by a native speaker, saved on the device, and bundled into the
+app for all visitors.
+
+1. Open **Language → 🎙️ OPEN VOICE STUDIO** (web).
+2. Pick a language and record each phrase with a native speaker. Takes are
+   saved in the browser, so they survive reloads.
+3. Press **⬇ DOWNLOAD PACK** to get `harar-voice-pack.json`.
+4. Import and bundle the audio:
+
+   ```bash
+   npm run import-voices -- "C:\path\to\harar-voice-pack.json"
+   npm run build
+   ```
+
+Playback order is: the recording on the device → bundled real recording →
+public human recording (where available) → optional AI fallback. Phrases with a
+real take show a green **REAL** badge. The AI fallback can be turned off in the
+Voice Studio once the recordings are in place.
+
+See `assets/audio/README.md` for details and licensing notes.
+
 ### Prerequisites
 - Node.js (v14 or higher)
 - npm or yarn
@@ -86,6 +110,13 @@ harar-cultural-guide/
 │   ├── TraditionalFoodsScreen.js   # Food guide
 │   ├── LanguageScreen.js     # Harari phrases
 │   └── StoriesScreen.js      # Local stories and heritage
+├── audio/
+│   ├── manifest.js           # Generated map of bundled real-voice files
+│   ├── playVoice.js          # Cross-platform real-audio playback
+│   ├── voiceKey.js           # Stable phrase keys
+│   └── voiceStore.js         # IndexedDB persistence + voice-pack export
+├── assets/audio/             # Bundled real human recordings (after import)
+├── scripts/import-voices.mjs # Voice pack → assets + manifest
 └── README.md                 # This file
 ```
 

@@ -1,239 +1,295 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, Image, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Platform, useWindowDimensions } from 'react-native';
+import SafeImage from '../components/SafeImage';
+import EditorialHero from '../components/EditorialHero';
 
 export default function StoriesScreen() {
   const [selectedStory, setSelectedStory] = useState(null);
   const [playingId, setPlayingId] = useState(null);
+  const [selectedCategory, setSelectedCategory] = useState('All');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [savedIds, setSavedIds] = useState([]);
+  const { width } = useWindowDimensions();
+  const isDesktop = width >= 768;
+  const serifFont = Platform.OS === 'web' ? 'Georgia, "Times New Roman", serif' : 'serif';
 
-  // Function to render text with audio for Harari words
   const renderTextWithAudio = (text, storyId) => {
     const harariWords = ['Harar', 'Jugol', 'Bunna', 'Shai', 'Injera', 'Wat', 'Mesob', 'Suqutat Bari', 'Argob Bari', 'Assumiy Bari', 'Asmadin Bari', 'Badri Bari'];
-    
     const parts = text.split(new RegExp(`(${harariWords.join('|')})`, 'g'));
-    
     return parts.map((part, index) => {
       if (harariWords.includes(part)) {
         const audioId = `${storyId}-${part}-${index}`;
         return (
-          <View key={index} style={styles.inlineAudioContainer}>
-            <TouchableOpacity
-              style={styles.inlineAudioButton}
-              onPress={() => playAudio(part, audioId)}
-              disabled={playingId === audioId}
-            >
-              <Text style={styles.inlineAudioIcon}>
-                {playingId === audioId ? '🔊' : '🔈'}
-              </Text>
-            </TouchableOpacity>
-            <Text style={styles.harariWord}>{part}</Text>
-          </View>
+          <Text
+            key={index}
+            style={styles.harariWord}
+            onPress={() => playAudio(part, audioId)}
+          >
+            {part}
+          </Text>
         );
       }
       return <Text key={index}>{part}</Text>;
     });
   };
+
   const playAudio = (text, id) => {
     if ('speechSynthesis' in window) {
-      // Cancel any currently playing audio
       window.speechSynthesis.cancel();
-
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.rate = 0.8; // Slower for better pronunciation
+      utterance.rate = 0.8;
       utterance.pitch = 1;
       utterance.volume = 1;
-
-      // Try to use a voice that works better for Ethiopian languages
       const voices = window.speechSynthesis.getVoices();
-      // Prefer English voice as fallback since Harari voices aren't standard
-      const englishVoice = voices.find(voice => voice.lang.includes('en'));
-      if (englishVoice) {
-        utterance.voice = englishVoice;
-      }
-
+      const englishVoice = voices.find((voice) => voice.lang.includes('en'));
+      if (englishVoice) utterance.voice = englishVoice;
       utterance.onstart = () => setPlayingId(id);
       utterance.onend = () => setPlayingId(null);
       utterance.onerror = () => setPlayingId(null);
-
       window.speechSynthesis.speak(utterance);
     }
   };
 
   const stories = [
     {
-     id: 1,
-     title: 'The Legend of the Hyena Men',
+      id: 1,
+      title: 'The Legend of the Hyena Men',
       category: 'Folklore',
       duration: '5 min read',
-     icon: '🐺',
       summary: 'The fascinating story of how Harar became the only city where humans and hyenas coexist.',
-     content: 'For centuries, spotted hyenas have roamed Harar at night. This unique relationship began during wartime when the city was under siege.\n\nThe hyenas helped by scavenging waste and keeping streets clean. In return, people began feeding them.\n\nEvery night, hyena men prepare meat and call hyenas from the hills with distinctive sounds. This tradition has been passed down through generations.',
+      content: 'For centuries, spotted hyenas have roamed Harar at night. This unique relationship began during wartime when the city was under siege.\n\nThe hyenas helped by scavenging waste and keeping streets clean. In return, people began feeding them.\n\nEvery night, hyena men prepare meat and call hyenas from the hills with distinctive sounds. This tradition has been passed down through generations.',
       image: 'https://upload.wikimedia.org/wikipedia/commons/a/a9/The_Hyena_Man_of_Harar.jpg',
     },
     {
-     id: 2,
-     title: 'Arthur Rimbaud in Harar',
+      id: 2,
+      title: 'Arthur Rimbaud in Harar',
       category: 'History',
       duration: '7 min read',
-     icon: '✍️',
       summary: 'The tale of the famous French poet who abandoned poetry to become a merchant.',
-     content: 'Arthur Rimbaud arrived in Harar in 1880 at age 26, having already written all his famous poetry. He abandoned literature for commerce.\n\nHe worked as a trader dealing in coffee, hides, and incense. His letters home provide valuable insights into 19th century Harar life.\n\nHis house still stands today as a museum, representing Harar as a crossroads of cultures.',
-      image: 'https://route-pricing-server-production-production.up.railway.app/media/railbucket-production-ofnqas/68554ba55e93f506e5b479f9_photo_41d3f86dc9.jpeg',
+      content: 'Arthur Rimbaud arrived in Harar in 1880 at age 26, having already written all his famous poetry. He abandoned literature for commerce.\n\nHe worked as a trader dealing in coffee, hides, and incense. His letters home provide valuable insights into 19th century Harar life.\n\nHis house still stands today as a museum, representing Harar as a crossroads of cultures.',
+      image: null,
     },
     {
-     id: 3,
-     title: 'The Building of the Jugol Wall',
+      id: 3,
+      title: 'The Building of the Jugol Wall',
       category: 'History',
       duration: '6 min read',
-     icon: '🧱',
-      summary: 'How Harars famous fortified wall was constructed to protect the ancient city.',
-     content: 'The Jugol wall was constructed between the 7th and 13th centuries, stretching 5 kilometers around the old city.\n\nIt was built to protect from threats and control trade routes. The wall has five historic gates, each with its own story.\n\nStones were quarried locally using traditional methods. Today it is a UNESCO World Heritage Site.',
+      summary: 'How Harar\'s famous fortified wall was constructed to protect the ancient city.',
+      content: 'The Jugol wall was constructed between the 7th and 13th centuries, stretching 5 kilometers around the old city.\n\nIt was built to protect from threats and control trade routes. The wall has five historic gates, each with its own story.\n\nStones were quarried locally using traditional methods. Today it is a UNESCO World Heritage Site.',
       image: 'https://www.historyhit.com/app/uploads/2020/11/shutterstock_Harar-Walls-1.jpg',
     },
     {
-     id: 4,
-     title: 'The Colorful Gates of Harar',
+      id: 4,
+      title: 'The Colorful Gates of Harar',
       category: 'Culture',
       duration: '4 min read',
-     icon: '🚪',
-      summary: 'Each of Harars five gates has a name, history, and special place in locals hearts.',
-     content: 'The five gates carry deep cultural significance.\n\n🚪 Assum Gate: Known for hyena feeding ceremonies. This is the most famous gate where the unique hyena feeding tradition takes place every night.\n\n🎨 Buda Gate: Associated with traditional crafts and artisans. Many skilled craftsmen have their workshops near this historic entrance.\n\n🕌 Suktat Bari Gate: Located near important mosques and religious sites. This gate serves the spiritual heart of the old city.\n\n🐪 Erer Gate: Faces ancient trade routes and once welcomed caravans from distant lands carrying goods and stories.\n\n🛕 Fallana Bari Gate: The traditional entrance for travelers and pilgrims visiting Harar\'s sacred sites.\n\nEach gate opens to a different neighborhood with its own character, traditions, and community stories.',
-     gateImages: [
-       { name: 'Suqutat Bari (Amharic: Sanga ber)', image: 'C:\Users\BSD\Downloads\download (2).jpg' },
-       { name: 'Argob Bari (Amharic: Erer ber)', image: 'C:\Users\BSD\Downloads\download (3).jpg' },
-       { name: 'Assumiy Bari (Amharic: Falana ber)', image: 'C:\Users\BSD\Downloads\images.jpg' },
-       { name: 'Asmadin Bari (Amharic: Shewa ber)', image: 'C:\Users\BSD\Downloads\download.jpg' },
-       { name: 'Badri Bari (Amharic: Buda ber)', image: 'C:\Users\BSD\Downloads\download (1).jpg' }
-     ],
-    
+      summary: 'Each of Harar\'s five gates has a name, history, and special place in locals\' hearts.',
+      content: 'The five gates carry deep cultural significance.\n\nAssum Gate: Known for hyena feeding ceremonies every night.\n\nBuda Gate: Associated with traditional crafts and artisans.\n\nSuktat Bari Gate: Located near important mosques and spiritual sites.\n\nErer Gate: Faces ancient trade routes welcoming caravans.\n\nFallana Bari Gate: Traditional entrance for travelers and pilgrims visiting Harar\'s sacred sites.',
+      gateImages: [
+        { name: 'Suqutat Bari (Amharic: Sanga ber)' },
+        { name: 'Argob Bari (Amharic: Erer ber)' },
+        { name: 'Assumiy Bari (Amharic: Falana ber)' },
+        { name: 'Asmadin Bari (Amharic: Shewa ber)' },
+        { name: 'Badri Bari (Amharic: Buda ber)' },
+      ],
     },
     {
-     id: 5,
-     title: 'The Spice Markets of Harar',
+      id: 5,
+      title: 'The Spice Markets of Harar',
       category: 'Culture',
       duration: '5 min read',
-     icon: '🌶️',
-      summary: 'A journey through the aromatic world of Harars legendary spice markets.',
-     content: 'Step into the spice markets and enter a sensory wonderland filled with cardamom, cinnamon, cumin, and famous berbere spice.\n\nFor over a thousand years, Harar has connected Africa with the Arabian Peninsula through trade.\n\nVendors display wares in colorful mounds. Berbere, the fiery red spice blend, is most iconic with every family having its own recipe.',
-      image: 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=600&h=400&fit=crop',
+      summary: 'A journey through the aromatic world of Harar\'s legendary spice markets.',
+      content: 'Step into the spice markets and enter a sensory wonderland filled with cardamom, cinnamon, cumin, and famous berbere spice.\n\nFor over a thousand years, Harar has connected Africa with the Arabian Peninsula through trade.\n\nVendors display wares in colorful mounds. Berbere, the fiery red spice blend, is most iconic with every family having its own recipe.',
+      image: null,
     },
     {
-     id: 6,
-     title: 'The Coffee Ceremony Tradition',
+      id: 6,
+      title: 'The Coffee Ceremony Tradition',
       category: 'Culture',
       duration: '6 min read',
-     icon: '☕',
       summary: 'The sacred ritual of coffee in Harari homes, where every cup tells a story.',
-     content: 'In Harar, coffee is far more than a beverage - it is a ceremony and social institution.\n\nThe traditional ceremony can last up to three hours with three rounds: Abol, Tona, and Baraka.\n\nThe host roasts green beans over coals, grinds them with mortar and pestle, and brews in a jebena clay pot. Each round represents transformation and community bonding.',
-      image: 'https://images.unsplash.com/photo-14954744742539-9c28e6a2b8c6?w=600&h=400&fit=crop',
+      content: 'In Harar, coffee is far more than a beverage - it is a ceremony and social institution.\n\nThe traditional ceremony can last up to three hours with three rounds: Abol, Tona, and Baraka.\n\nThe host roasts green beans over coals, grinds them with mortar and pestle, and brews in a jebena clay pot. Each round represents transformation and community bonding.',
+      image: null,
     },
   ];
 
-  const categories = ['All', 'History', 'Culture', 'Folklore'];
-  const [selectedCategory, setSelectedCategory] = useState('All');
+  const toggleSaveStory = (id) => {
+    setSavedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
 
-  const filteredStories = selectedCategory === 'All' 
-    ? stories 
-    : stories.filter(story => story.category === selectedCategory);
+  const categories = ['All', 'History', 'Culture', 'Folklore', 'Saved'];
+  const filteredStories = stories.filter((story) => {
+    const matchesCategory =
+      selectedCategory === 'All'
+        ? true
+        : selectedCategory === 'Saved'
+        ? savedIds.includes(story.id)
+        : story.category === selectedCategory;
+    const q = searchQuery.trim().toLowerCase();
+    const matchesQuery =
+      !q ||
+      story.title.toLowerCase().includes(q) ||
+      story.summary.toLowerCase().includes(q) ||
+      story.content.toLowerCase().includes(q);
+    return matchesCategory && matchesQuery;
+  });
 
- return (
+  return (
     <View style={styles.container}>
       <ScrollView>
-        <View style={styles.header}>
-          <Text style={styles.headerTitle}>Local Stories & Heritage</Text>
-          <Text style={styles.headerSubtitle}>Tales from the Ancient City</Text>
-        </View>
+        <EditorialHero
+          headlineSans="DISCOVER THE TIMELESS"
+          headlineSerif="TALES OF HARAR"
+          lead="Oral histories, legends of the hyena men, Arthur Rimbaud's merchant years, and the stories behind Harar's five ancient gates."
+          badgeTop="ORAL"
+          badgeBottom="HISTORY"
+          backImage="https://www.historyhit.com/app/uploads/2020/11/shutterstock_Harar-Walls-1.jpg"
+          frontImage="https://upload.wikimedia.org/wikipedia/commons/a/a9/The_Hyena_Man_of_Harar.jpg"
+          edgeImage="https://cloudfront-eu-central-1.images.arcpublishing.com/thenational/AWKLZFXLBGFWO3DGPHGPJQ544U.jpg"
+          backIcon="🧱"
+          frontIcon="📖"
+        />
 
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.categoriesScroll}>
-          {categories.map((category) => (
-            <TouchableOpacity
-              key={category}
-             style={[
-               styles.categoryChip,
-                selectedCategory === category && styles.categoryChipActive
-              ]}
-              onPress={() => setSelectedCategory(category)}
-            >
-              <Text style={[
-               styles.categoryChipText,
-                selectedCategory === category && styles.categoryChipTextActive
-              ]}>
-                {category}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-
-        {filteredStories.map((story) => (
-          <TouchableOpacity 
-            key={story.id}
-           style={styles.storyCard}
-            onPress={() => setSelectedStory(selectedStory === story.id ? null : story.id)}
-          >
-            <View style={styles.storyHeader}>
-              <Text style={styles.storyIcon}>{story.icon}</Text>
-              <View style={styles.storyMeta}>
-                <Text style={styles.storyTitle}>{story.title}</Text>
-                <View style={styles.storyDetails}>
-                  <Text style={styles.storyCategory}>{story.category}</Text>
-                  <Text style={styles.storyDuration}>{story.duration}</Text>
-                </View>
+        {/* Cream Filter & Editorial Stories */}
+        <View style={styles.bandCream}>
+          <View style={styles.bandInner}>
+            <View style={styles.headerRow}>
+              <View>
+                <Text style={styles.eyebrow}>ARCHIVE</Text>
+                <Text style={[styles.bandHeading, { fontFamily: serifFont }]}>Local Stories</Text>
+              </View>
+              <View style={styles.filterRow}>
+                {categories.map((category) => (
+                  <TouchableOpacity
+                    key={category}
+                    style={[
+                      styles.categoryChip,
+                      selectedCategory === category && styles.categoryChipActive,
+                    ]}
+                    onPress={() => setSelectedCategory(category)}
+                  >
+                    <Text
+                      style={[
+                        styles.categoryChipText,
+                        selectedCategory === category && styles.categoryChipTextActive,
+                      ]}
+                    >
+                      {category.toUpperCase()}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
               </View>
             </View>
-            
-            <Text style={styles.storySummary}>{story.summary}</Text>
-            
-            {selectedStory === story.id && (
-              <View style={styles.expandedContent}>
-                <Image 
-                  source={{ uri: story.image }} 
-                 style={styles.storyImage}
-                 resizeMode="cover"
-                />
-                <Text style={styles.storyContent}>{renderTextWithAudio(story.content, story.id)}</Text>
-                
-                {/* Show individual gate images for the Gates story */}
-                {story.id === 4 && story.gateImages && (
-                  <View style={styles.gatesContainer}>
-                    <Text style={styles.gatesTitle}>📸 The Five Gates of Harar</Text>
-                    {story.gateImages.map((gate, index) => (
-                      <View key={index} style={styles.gateItem}>
-                        <Image 
-                          source={{ uri: gate.image }} 
-                          style={styles.gateImage}
-                          resizeMode="cover"
-                        />
-                        <View style={styles.gateNameRow}>
+
+            <View style={styles.searchWrap}>
+              <TextInput
+                style={styles.searchInput}
+                placeholder="Search stories by keyword (e.g. hyena, Rimbaud, gate)..."
+                placeholderTextColor="#786D65"
+                value={searchQuery}
+                onChangeText={setSearchQuery}
+              />
+            </View>
+
+            <View style={[styles.grid, isDesktop && styles.gridDesktop]}>
+              {filteredStories.length === 0 && (
+                <Text style={styles.emptyText}>
+                  {selectedCategory === 'Saved'
+                    ? 'No saved stories yet. Tap "Save" on any story to bookmark it.'
+                    : 'No stories matched your search.'}
+                </Text>
+              )}
+              {filteredStories.map((story, index) => {
+                const isOpen = selectedStory === story.id;
+                const isSaved = savedIds.includes(story.id);
+                return (
+                  <TouchableOpacity
+                    key={story.id}
+                    style={[styles.storyItem, isDesktop && styles.storyItemDesktop]}
+                    onPress={() => setSelectedStory(isOpen ? null : story.id)}
+                    activeOpacity={0.85}
+                  >
+                    <View style={styles.storyMetaRow}>
+                      <Text style={styles.storyCategory}>
+                        0{index + 1} • {story.category.toUpperCase()}
+                      </Text>
+                      <View style={styles.storyActionsRight}>
+                        <TouchableOpacity onPress={() => toggleSaveStory(story.id)}>
+                          <Text style={styles.saveLink}>{isSaved ? 'Saved ✓' : 'Save'}</Text>
+                        </TouchableOpacity>
+                        <Text style={styles.storyDuration}>{story.duration}</Text>
+                      </View>
+                    </View>
+
+                    <View style={styles.titleRow}>
+                      <Text style={[styles.storyTitle, { fontFamily: serifFont }]}>
+                        {story.title}
+                      </Text>
+                      <Text style={styles.toggleSign}>{isOpen ? '−' : '+'}</Text>
+                    </View>
+
+                    <Text style={styles.storySummary}>{story.summary}</Text>
+
+                    {isOpen && (
+                      <View style={styles.expandedContent}>
+                        <View style={styles.narrationRow}>
                           <TouchableOpacity
-                            style={styles.audioButton}
-                            onPress={() => playAudio(gate.name, `gate-${index}`)}
-                            disabled={playingId === `gate-${index}`}
+                            style={styles.narrationBtn}
+                            onPress={() => playAudio(`${story.title}. ${story.content}`, `full-story-${story.id}`)}
                           >
-                            <Text style={styles.audioIcon}>
-                              {playingId === `gate-${index}` ? '🔊' : '🔈'}
+                            <Text style={styles.narrationBtnText}>
+                              {playingId === `full-story-${story.id}` ? 'NARRATING…' : 'LISTEN TO STORY'}
                             </Text>
                           </TouchableOpacity>
-                          <Text style={styles.gateName}>{gate.name}</Text>
                         </View>
-                      </View>
-                    ))}
-                  </View>
-                )}
-              </View>
-            )}
-            
-            <Text style={styles.expandHint}>
-              {selectedStory === story.id ? '▼ Tap to collapse' : '▶ Tap to read more'}
-            </Text>
-          </TouchableOpacity>
-        ))}
+                        <SafeImage
+                          uri={story.image}
+                          style={styles.storyImage}
+                          hideOnError
+                        />
+                        <Text style={styles.storyContent}>
+                          {renderTextWithAudio(story.content, story.id)}
+                        </Text>
 
-        <View style={styles.footerSection}>
-          <Text style={styles.footerTitle}>Preserving Oral Traditions</Text>
-          <Text style={styles.footerText}>
-            These stories have been passed down through generations in Harar, preserving 
-            the city's rich cultural heritage. They represent the living memory of one 
-            of Africa's oldest continuously inhabited cities.
-          </Text>
+                        {story.id === 4 && story.gateImages && (
+                          <View style={styles.gatesContainer}>
+                            <Text style={styles.gatesTitle}>THE FIVE GATES OF HARAR</Text>
+                            {story.gateImages.map((gate, i) => (
+                              <TouchableOpacity
+                                key={i}
+                                style={styles.gateRow}
+                                onPress={() => playAudio(gate.name, `gate-${i}`)}
+                              >
+                                <Text style={styles.gateName}>{gate.name}</Text>
+                                <Text style={styles.listenLink}>
+                                  {playingId === `gate-${i}` ? 'Playing…' : 'Listen'}
+                                </Text>
+                              </TouchableOpacity>
+                            ))}
+                          </View>
+                        )}
+                      </View>
+                    )}
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+        </View>
+
+        {/* Espresso Footer Band */}
+        <View style={styles.bandEspresso}>
+          <View style={styles.bandInner}>
+            <Text style={styles.eyebrowGold}>ORAL TRADITIONS</Text>
+            <Text style={[styles.espressoTitle, { fontFamily: serifFont }]}>
+              Preserving Oral Traditions
+            </Text>
+            <Text style={styles.espressoText}>
+              These stories have been passed down through generations in Harar, preserving the city's rich cultural heritage and living memory as one of Africa's oldest continuously inhabited cities.
+            </Text>
+          </View>
         </View>
       </ScrollView>
     </View>
@@ -243,201 +299,235 @@ export default function StoriesScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#14100E',
+    backgroundColor: '#FAF7F4',
   },
-  header: {
-    backgroundColor: '#5C3422',
-    padding: 25,
-    alignItems: 'center',
+  bandCream: {
+    backgroundColor: '#FAF7F4',
+    paddingVertical: 52,
+    paddingHorizontal: 28,
   },
-  headerTitle: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#FFFFFF',
+  bandEspresso: {
+    backgroundColor: '#1C1917',
+    paddingVertical: 52,
+    paddingHorizontal: 28,
+  },
+  bandInner: {
+    width: '100%',
+    maxWidth: 1180,
+    alignSelf: 'center',
+  },
+  headerRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    alignItems: 'flex-end',
+    marginBottom: 24,
+    gap: 16,
+  },
+  eyebrow: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: '#B27456',
+    letterSpacing: 1.8,
     marginBottom: 8,
   },
-  headerSubtitle: {
-    fontSize: 16,
-    color: '#D2B48C',
-    textAlign: 'center',
+  eyebrowGold: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: '#F0C27B',
+    letterSpacing: 1.8,
+    marginBottom: 10,
   },
-  categoriesScroll: {
-    maxHeight: 50,
-    paddingHorizontal: 10,
-    marginVertical: 10,
+  bandHeading: {
+    fontSize: 32,
+    color: '#1C1917',
+  },
+  filterRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
   },
   categoryChip: {
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 20,
-    marginHorizontal: 8,
-    backgroundColor: '#241C18',
-    borderWidth: 2,
-    borderColor: '#B5652D',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: '#C7BCB4',
   },
   categoryChipActive: {
-    backgroundColor: '#B5652D',
+    backgroundColor: '#1C1917',
+    borderColor: '#1C1917',
   },
   categoryChipText: {
-    fontSize: 14,
-    color: '#F0C27B',
-    fontWeight: 'bold',
+    fontSize: 11,
+    color: '#4A423C',
+    fontWeight: '700',
+    letterSpacing: 1,
   },
   categoryChipTextActive: {
-    color: '#fff',
+    color: '#FAF7F4',
   },
-  storyCard: {
-    backgroundColor: '#241C18',
-    marginHorizontal: 15,
-    marginTop: 15,
-    borderRadius: 20,
-    padding: 20,
-    elevation: 6,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
+  searchWrap: {
+    marginBottom: 24,
   },
-  storyHeader: {
+  searchInput: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#D6CCC3',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    fontSize: 14,
+    color: '#1C1917',
+  },
+  emptyText: {
+    fontSize: 15,
+    color: '#6E645D',
+    paddingVertical: 24,
+  },
+  storyActionsRight: {
     flexDirection: 'row',
-    marginBottom: 12,
+    alignItems: 'center',
+    gap: 14,
   },
-  storyIcon: {
-    fontSize: 36,
-    marginRight: 15,
+  saveLink: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: '#B27456',
+    textDecorationLine: 'underline',
+    letterSpacing: 0.6,
   },
-  storyMeta: {
-    flex: 1,
+  narrationRow: {
+    marginBottom: 14,
+    flexDirection: 'row',
   },
-  storyTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#F0C27B',
-    marginBottom: 6,
+  narrationBtn: {
+    backgroundColor: '#1C1917',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 999,
   },
-  storyDetails: {
+  narrationBtnText: {
+    color: '#FAF7F4',
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 1,
+  },
+  grid: {
+    width: '100%',
+  },
+  gridDesktop: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+  },
+  storyItem: {
+    width: '100%',
+    borderTopWidth: 1,
+    borderTopColor: '#D6CCC3',
+    paddingVertical: 24,
+  },
+  storyItemDesktop: {
+    width: '47%',
+  },
+  storyMetaRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
   },
   storyCategory: {
-    fontSize: 13,
-    color: '#D2B48C',
-    fontWeight: 'bold',
+    fontSize: 10,
+    color: '#B27456',
+    fontWeight: '800',
+    letterSpacing: 1.4,
   },
   storyDuration: {
-    fontSize: 13,
-    color: '#D2B48C',
+    fontSize: 12,
+    color: '#786D65',
+  },
+  titleRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  storyTitle: {
+    fontSize: 23,
+    color: '#1C1917',
+    flex: 1,
+  },
+  toggleSign: {
+    fontSize: 26,
+    color: '#B27456',
+    marginLeft: 12,
   },
   storySummary: {
     fontSize: 15,
-    color: '#D2B48C',
-    lineHeight: 22,
+    color: '#4A423C',
+    lineHeight: 23,
   },
   expandedContent: {
-    marginTop: 15,
-    paddingTop: 15,
-    borderTopWidth: 1,
-    borderTopColor: '#333333',
+    marginTop: 18,
   },
   storyImage: {
     width: '100%',
-    height: 200,
-    borderRadius: 8,
-    marginBottom: 15,
+    height: 220,
+    marginBottom: 14,
   },
   storyContent: {
     fontSize: 15,
-    color: '#D2B48C',
-    lineHeight: 24,
-  },
-  inlineAudioContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  inlineAudioButton: {
-    backgroundColor: '#B5652D',
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 4,
-  },
-  inlineAudioIcon: {
-    fontSize: 10,
-    color: '#fff',
+    color: '#2A221E',
+    lineHeight: 25,
+    backgroundColor: '#EFE8E0',
+    padding: 18,
   },
   harariWord: {
     fontSize: 15,
-    color: '#F0C27B',
-    fontWeight: '600',
+    color: '#B27456',
+    fontWeight: '700',
+    textDecorationLine: 'underline',
   },
   gatesContainer: {
-    marginTop: 20,
+    marginTop: 16,
+    paddingTop: 14,
+    borderTopWidth: 1,
+    borderTopColor: '#D6CCC3',
   },
   gatesTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#F0C27B',
-    marginBottom: 15,
-    textAlign: 'center',
+    fontSize: 11,
+    fontWeight: '800',
+    color: '#B27456',
+    letterSpacing: 1.4,
+    marginBottom: 10,
   },
-  gateItem: {
-    marginBottom: 15,
-    alignItems: 'center',
-  },
-  gateImage: {
-    width: '100%',
-    height: 150,
-    borderRadius: 10,
-    marginBottom: 8,
-  },
-  gateNameRow: {
+  gateRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  audioButton: {
-    backgroundColor: '#B5652D',
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 8,
-  },
-  audioIcon: {
-    fontSize: 16,
-    color: '#fff',
+    justifyContent: 'space-between',
+    paddingVertical: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: '#E6DFD8',
   },
   gateName: {
-    fontSize: 16,
+    fontSize: 14,
+    color: '#1C1917',
     fontWeight: '600',
-    color: '#D2B48C',
-    textAlign: 'center',
   },
-  expandHint: {
-    fontSize: 13,
-    color: '#D2B48C',
-    textAlign: 'center',
-    marginTop: 10,
-    fontStyle: 'italic',
+  listenLink: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#1C1917',
+    textDecorationLine: 'underline',
   },
-  footerSection: {
-    backgroundColor: '#241C18',
-    margin: 15,
-    padding: 20,
-    borderRadius: 12,
-  },
-  footerTitle: {
-    fontSize: 22,
-    fontWeight: 'bold',
-    color: '#F0C27B',
+  espressoTitle: {
+    fontSize: 28,
+    color: '#FAF7F4',
     marginBottom: 12,
   },
-  footerText: {
-    fontSize: 15,
-    color: '#E6D5C3',
-    lineHeight: 23,
+  espressoText: {
+    fontSize: 16,
+    color: '#D6CCC3',
+    lineHeight: 26,
+    maxWidth: 760,
   },
 });
