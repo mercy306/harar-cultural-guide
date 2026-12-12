@@ -14,7 +14,8 @@ import SafeImage from '../components/SafeImage';
 export default function HomeScreen({ navigation }) {
   const [expandedSection, setExpandedSection] = useState(null);
   const { width } = useWindowDimensions();
-  const isDesktop = width >= 768;
+  // Keep app-style stacked layout inside the 720px app shell instead of wide website split columns
+  const isDesktop = false;
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(20)).current;
